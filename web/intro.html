@@ -17,6 +17,10 @@
             marker.classList.remove("intro-pending");
             return;
         }
+        const mobile = window.matchMedia("(max-width: 768px)").matches;
+        const timing = mobile
+            ? { fade: 500, pause: 3500, move: 550, reveal: 680 }
+            : { fade: 670, pause: 3500, move: 670, reveal: 1050 };
         marker.dataset.running = "";
         form.inert = true;
 
@@ -58,7 +62,7 @@
                 listeners.signal.removeEventListener("abort", done);
                 resolve();
             };
-            const timer = setTimeout(done, 3500);
+            const timer = setTimeout(done, timing.pause);
             document.addEventListener("click", done, { once: true, capture: true });
             document.addEventListener("keydown", keydown);
             listeners.signal.addEventListener("abort", done, { once: true });
@@ -67,12 +71,12 @@
             const start = center(element, scale);
             await Promise.all([
                 animate(element, [{ opacity: 0, transform: start }, { opacity: 1, transform: start }],
-                        { duration: 670, easing: "ease-out" }),
+                        { duration: timing.fade, easing: "ease-out" }),
                 advance(),
             ]);
             if (listeners.signal.aborted) return;
             await animate(element, [{ opacity: 1, transform: start }, { opacity: 1, transform: "none" }],
-                          { duration: 670, easing: "cubic-bezier(.3,.05,.2,1)" });
+                          { duration: timing.move, easing: "cubic-bezier(.3,.05,.2,1)" });
         };
         const run = async () => {
             await arrive(brand, 1.38);
@@ -86,7 +90,7 @@
                 { opacity: 0, clipPath: "inset(0 0 100% 0)" },
                 { opacity: 1, clipPath: "inset(0 0 77% 0)", offset: 0.23 },
                 { opacity: 1, clipPath: "inset(0 0 0% 0)" },
-            ], { duration: 1050, easing: "ease-in-out" });
+            ], { duration: timing.reveal, easing: "ease-in-out" });
         };
         run().then(finish, finish);
     };

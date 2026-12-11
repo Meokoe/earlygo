@@ -1,4 +1,5 @@
 import asyncio
+import os
 from contextlib import asynccontextmanager
 from typing import Annotated, Literal
 
@@ -19,9 +20,14 @@ async def lifespan(app: FastAPI):
     rail = (RailConnection(settings.config["sources"]["rail"]["timeout"], use_proxy=settings.use_cn_proxy)
             if settings.plan_data_mode == "live" else None)
     app.state.rail_connection = rail
+    app.state.rail_probe = None
     try:
         if rail is not None:
             await rail.warmup()
+        elif os.getenv("PLAN_RAIL_PROBE") == "1":
+            from api.rail_probe import run_rail_probe
+
+            app.state.rail_probe = await run_rail_probe(settings)
         yield
     finally:
         if rail is not None:
@@ -29,13 +35,19 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="反向出行规划", version="0.1.0", lifespan=lifespan)
-app.add_middleware(CORSMiddleware, allow_origin_regex=r"http://(?:127\.0\.0\.1|localhost)(?::\d+)?",
+app.add_middleware(CORSMiddleware, allow_origins=[origin for origin in [os.getenv("PLAN_WEB_ORIGIN")] if origin],
+                   allow_origin_regex=r"http://(?:127\.0\.0\.1|localhost)(?::\d+)?",
                    allow_methods=["GET", "POST"], allow_headers=["Content-Type"])
 
 
 @app.get("/health")
 def health():
-    return {"status": "ok", "data_mode": Settings().plan_data_mode}
+    data = {"status": "ok", "data_mode": Settings().plan_data_mode}
+    if probe := getattr(app.state, "rail_probe", None):
+        from api.rail_probe import probe_memory
+
+        data.update(rail_probe=probe, memory=probe_memory())
+    return data
 
 
 @app.get("/examples")
