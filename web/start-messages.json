@@ -1,0 +1,17 @@
+{
+  "missing_venv": "未找到 .venv\\Scripts\\activate.bat，请按 README 创建虚拟环境并安装 Web 依赖。",
+  "check_ports": "[1/4] 检查并释放 TCP 端口 8000 和 8501...",
+  "stopping_ports": "正在停止监听端口 {0} 的进程（PID {1}）。",
+  "port_stop_failed": "无法停止监听端口 {0} 的进程（PID {1}）。{2}",
+  "ports_still_in_use": "等待超时。端口 {0} 仍处于监听状态。",
+  "startup_busy": "另一个启动窗口还在重启 EarlyGo。",
+  "startup_check_failed": "端口检查或启动命令失败（{0}）。",
+  "start_api": "[2/4] 启动 FastAPI，等待 /health 返回 HTTP 200...",
+  "start_web": "[3/4] FastAPI 已就绪。启动 Streamlit，等待页面可用...",
+  "ready": "[4/4] 启动完成，正在打开 http://localhost:8501/ ...",
+  "browser_failed": "未能打开默认浏览器，请手动访问 http://localhost:8501/ 。",
+  "stop_hint": "停止时请关闭两个服务窗口，或分别在窗口中按 Ctrl+C。",
+  "close_launcher_hint": "按任意键关闭此启动窗口，服务会继续运行。",
+  "service_failed": "服务启动失败，或在 30 秒内未返回 HTTP 200。启动时的输出位于对应服务窗口。",
+  "no_directory": "无法进入项目目录，请检查 start.bat 所在位置。"
+}

@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "reverse-trip"
+version = "0.1.0"
+description = "Arrival-anchored, read-only trip planner"
+requires-python = ">=3.11"
+dependencies = [
+    "langchain>=1,<2",
+    "langgraph>=1,<2",
+    "langchain-openai>=1,<2",
+    "mcp>=2.3,<3",
+    "pydantic>=2.11,<3",
+    "python-dotenv>=1,<2",
+    "httpx>=0.28,<1",
+    "httpx2>=2.10,<3",
+    "chromadb>=1,<2",
+    "fastembed>=0.7,<1",
+    "mcp-server-12306==0.5.1.post20261209",
+]
+
+[project.scripts]
+reverse-trip = "reverse_trip.cli:main"
+
+[project.optional-dependencies]
+test = ["jsonschema>=4.20,<5"]
+web = ["fastapi>=0.115,<1", "uvicorn>=0.30,<1", "streamlit>=1.52,<2"]
+
+[tool.setuptools.packages.find]
+include = ["reverse_trip*", "api"]
+
+[tool.setuptools.package-data]
+reverse_trip = ["config/*.toml", "data/*.json", "rag/*.jsonl"]

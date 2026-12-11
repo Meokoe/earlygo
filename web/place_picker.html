@@ -1,0 +1,36 @@
+<div class="location-picker">
+  <div class="location-label">
+    <label></label>
+    <div class="location-actions" hidden>
+      <button type="button" class="open-map">地图选点</button>
+      <button type="button" class="locate-me" hidden>当前定位</button>
+    </div>
+  </div>
+  <input type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" autocomplete="off">
+  <ul role="listbox" hidden></ul>
+  <small class="location-help" role="status" hidden></small>
+  <dialog class="map-dialog" aria-label="在地图选择地点">
+    <div class="map-content">
+    <div class="map-heading"><strong>在地图选择地点</strong><button type="button" class="close-map" aria-label="关闭地图">×</button></div>
+    <form class="map-search">
+      <input type="search" aria-label="搜索地图" placeholder="搜索地标或地址" autocomplete="off">
+      <button type="submit">搜索</button>
+    </form>
+    <div class="map-matches" hidden></div>
+    <div class="map-view">
+      <button type="button" class="map-canvas" aria-label="选取地图位置，键盘按回车可选择地图中心">
+        <span class="map-pin" hidden></span>
+      </button>
+      <small class="map-attribution">高德地图</small>
+      <div class="map-zoom">
+        <button type="button" data-zoom="1" aria-label="放大地图">+</button>
+        <button type="button" data-zoom="-1" aria-label="缩小地图">−</button>
+      </div>
+    </div>
+    <div class="map-footer">
+      <small class="map-status" role="status">拖动地图，滚轮缩放，点击选点</small>
+      <button type="button" class="map-confirm" disabled>使用此位置</button>
+    </div>
+    </div>
+  </dialog>
+</div>

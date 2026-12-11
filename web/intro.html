@@ -1,0 +1,95 @@
+<script>
+(() => {
+    const deadline = performance.now() + 1600;
+    const play = () => {
+        const marker = document.querySelector(".intro-pending");
+        const brand = document.querySelector(".masthead .brand");
+        const metadata = document.querySelector(".masthead .header-meta");
+        const slogan = document.querySelector(".travel-copy h2");
+        const form = document.querySelector(".st-key-trip-input");
+        if (!marker || !brand || !slogan || !form) {
+            if (performance.now() < deadline) setTimeout(play, 40);
+            return;
+        }
+        if ("running" in marker.dataset) return;
+        const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+        if (reducedMotion.matches || !brand.animate) {
+            marker.classList.remove("intro-pending");
+            return;
+        }
+        marker.dataset.running = "";
+        form.inert = true;
+
+        const center = (element, scale) => {
+            const rect = element.getBoundingClientRect();
+            const x = window.innerWidth / 2 - (rect.left + rect.width / 2);
+            const y = window.innerHeight / 2 - (rect.top + rect.height / 2);
+            return `translate(${x}px, ${y}px) scale(${scale})`;
+        };
+        const animations = [];
+        const listeners = new AbortController();
+        const finish = () => {
+            if (listeners.signal.aborted) return;
+            listeners.abort();
+            form.inert = false;
+            marker.classList.remove("intro-pending");
+            animations.forEach(animation => animation.cancel());
+        };
+        window.addEventListener("resize", finish, { signal: listeners.signal, once: true });
+        window.addEventListener("keydown", event => {
+            if (event.key === "Escape") finish();
+        }, { signal: listeners.signal });
+        reducedMotion.addEventListener("change", finish, { signal: listeners.signal, once: true });
+        const animate = (element, frames, options) => {
+            const motion = element.animate(frames, { fill: "both", ...options });
+            animations.push(motion);
+            return motion.finished;
+        };
+        const advance = () => new Promise(resolve => {
+            const keydown = event => {
+                if (event.repeat || !["Enter", " "].includes(event.key)) return;
+                event.preventDefault();
+                done();
+            };
+            const done = () => {
+                clearTimeout(timer);
+                document.removeEventListener("click", done, true);
+                document.removeEventListener("keydown", keydown);
+                listeners.signal.removeEventListener("abort", done);
+                resolve();
+            };
+            const timer = setTimeout(done, 3500);
+            document.addEventListener("click", done, { once: true, capture: true });
+            document.addEventListener("keydown", keydown);
+            listeners.signal.addEventListener("abort", done, { once: true });
+        });
+        const arrive = async (element, scale) => {
+            const start = center(element, scale);
+            await Promise.all([
+                animate(element, [{ opacity: 0, transform: start }, { opacity: 1, transform: start }],
+                        { duration: 670, easing: "ease-out" }),
+                advance(),
+            ]);
+            if (listeners.signal.aborted) return;
+            await animate(element, [{ opacity: 1, transform: start }, { opacity: 1, transform: "none" }],
+                          { duration: 670, easing: "cubic-bezier(.3,.05,.2,1)" });
+        };
+        const run = async () => {
+            await arrive(brand, 1.38);
+            if (listeners.signal.aborted) return;
+            if (metadata) {
+                animate(metadata, [{ opacity: 0 }, { opacity: 1 }], { duration: 300 }).catch(() => {});
+            }
+            await arrive(slogan, 1.02);
+            if (listeners.signal.aborted) return;
+            await animate(form, [
+                { opacity: 0, clipPath: "inset(0 0 100% 0)" },
+                { opacity: 1, clipPath: "inset(0 0 77% 0)", offset: 0.23 },
+                { opacity: 1, clipPath: "inset(0 0 0% 0)" },
+            ], { duration: 1050, easing: "ease-in-out" });
+        };
+        run().then(finish, finish);
+    };
+    play();
+})();
+</script>

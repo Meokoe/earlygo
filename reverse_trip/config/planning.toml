@@ -1,0 +1,64 @@
+timezone = "Asia/Shanghai"
+lookback_hours = 36
+max_calls = 48
+deadline_seconds = 90
+
+[modes.walk]
+kind = "route"
+aliases = ["步行"]
+
+[modes.bus]
+kind = "route"
+aliases = ["公交", "市内公交"]
+
+[modes.metro]
+kind = "route"
+aliases = ["地铁", "轨道交通"]
+
+[modes.taxi]
+kind = "route"
+aliases = ["打车", "出租车", "网约车"]
+
+[modes.rail]
+kind = "scheduled"
+hub = "rail_station"
+tool = "query_rail"
+aliases = ["高铁", "动车", "火车", "铁路"]
+departure_min = 25
+arrival_min = 8
+
+[modes.flight]
+kind = "scheduled"
+hub = "airport"
+tool = "query_flights"
+aliases = ["飞机", "航班", "航空"]
+departure_min = 90
+arrival_min = 25
+
+[profiles.conservative]
+station_extra = 15
+local_factor = 1.25
+taxi_pickup_wait_minutes = 5
+hotel_minutes = 25
+
+[profiles.compact]
+station_extra = 0
+local_factor = 1.08
+taxi_pickup_wait_minutes = 0
+hotel_minutes = 15
+
+[sources.amap]
+fallback = "https://www.amap.com/search"
+timeout = 12
+
+[sources.rail]
+fallback = "https://kyfw.12306.cn/otn/leftTicket/init"
+timeout = 12
+hub_candidate_limit = 3
+hub_search_radius_m = 50000
+
+[sources.flight]
+fallback = "https://app.variflight.com/trip/?page=1"
+timeout = 30
+hub_candidate_limit = 3
+hub_search_radius_m = 150000
