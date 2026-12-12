@@ -1,3 +1,11 @@
+@font-face {
+    font-family: "Kalam";
+    src: url("app/static/kalam-bold-latin.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+}
+
 :root {
     color-scheme: dark;
     --canvas: #0f0f0f;
@@ -15,7 +23,7 @@
     --cloud-option: 23px 16px 24px 17px / 19px 15px 19px 15px;
     --cloud-action: 35px 24px 39px 29px / 23px 20px 24px 18px;
     --font: YouYuan, "幼圆", "PingFang SC", "Microsoft YaHei UI", "Segoe UI", sans-serif;
-    --display-font: "Segoe Print", YouYuan, "幼圆", "PingFang SC", sans-serif;
+    --display-font: "Kalam", "Segoe Print", YouYuan, "幼圆", "PingFang SC", sans-serif;
 }
 
 .stApp {

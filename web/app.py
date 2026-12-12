@@ -16,7 +16,6 @@ from web.plan_display import can_merge, departure_order, profile_text, rail_arri
 
 
 API = os.getenv("PLAN_API_URL", "http://localhost:8000").rstrip("/")
-BROWSER_API = os.getenv("PLAN_PUBLIC_API_URL", API).rstrip("/")
 BRAND_MARK = Path(__file__).with_name("assets") / "earlygo-mark.svg"
 BRAND_MARK_SVG = BRAND_MARK.read_text(encoding="utf-8")
 PLACE_PICKER = st.components.v2.component(
@@ -44,13 +43,21 @@ STATUSES = {"ok": "已核实", "partial": "部分核实", "needs_input": "待补
 PLACE_LABELS = {"origin": "起点", "destination": "目的地", "departure_hub": "出发枢纽", "arrival_hub": "到达枢纽"}
 
 
+def browser_endpoint(path):
+    base = os.getenv("PLAN_PUBLIC_API_URL")
+    if base is None:
+        same_origin = st.context.headers.get("X-EarlyGo-Same-Origin") == "1"
+        base = "" if same_origin else API
+    return f"{base.rstrip('/')}{path}"
+
+
 def place_input(template, side, label, default, placeholder, mode, *, city=None):
     key = f"{template}-{side}-place-picker"
     initial = default.model_dump(mode="json") if default else {"text": ""}
     current = st.session_state.get(key, {}).get("value", initial)
     field = PLACE_PICKER(key=key, default={"value": initial}, on_value_change=lambda: None,
                          data={"value": current, "label": label, "placeholder": placeholder,
-                               "endpoint": f"{BROWSER_API}/places/suggest", "mode": mode, "city": city, "side": side,
+                               "endpoint": browser_endpoint("/places/suggest"), "mode": mode, "city": city, "side": side,
                                "kind": "hotel" if side == "hotel" else "place"})
     value = field.value or initial
     return PlaceHint.model_validate(value) if value["text"] else PlaceHint(text="待填写").model_copy(update={"text": ""})
@@ -526,7 +533,7 @@ def main():
         st.session_state.pop("plan-error", None)
         st.session_state["planning-job"] = {"id": uuid4().hex, "request": request.model_dump(mode="json")}
         st.rerun()
-    completion = PLAN_REQUEST(key="plan-request", data={"job": job, "endpoint": f"{BROWSER_API}/plan"},
+    completion = PLAN_REQUEST(key="plan-request", data={"job": job, "endpoint": browser_endpoint("/plan")},
                               on_complete_change=lambda: None).complete
     if job and completion and completion.get("id") == job["id"]:
         finish_planning(plan_key, completion)

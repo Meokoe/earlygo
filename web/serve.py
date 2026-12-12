@@ -1,6 +1,7 @@
 import argparse
 import ipaddress
 import os
+import shutil
 import signal
 import subprocess
 import sys
@@ -30,6 +31,14 @@ def serve(host="localhost", *, proxy=False):
     web_url = f"http://{host}:8501"
     processes = []
     child_env = {**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"}
+    if proxy:
+        caddy = shutil.which("caddy")
+        local_caddy = ROOT / ".reverse-trip" / "bin" / ("caddy.exe" if sys.platform == "win32" else "caddy")
+        if caddy is None and local_caddy.is_file():
+            caddy = str(local_caddy)
+        if caddy is None:
+            print("代理模式需要 Caddy，请添加到 PATH 或放入 .reverse-trip/bin。", file=sys.stderr)
+            return 1
     try:
         backend = subprocess.Popen([sys.executable, "-m", "uvicorn", "api:app", "--host", host, "--port", "8000"],
                                    cwd=ROOT, env={**child_env, "PLAN_WEB_ORIGIN": web_url})
@@ -43,16 +52,18 @@ def serve(host="localhost", *, proxy=False):
         frontend_env = {**child_env, "PLAN_API_URL": api_url}
         if proxy:
             frontend_command.extend(["--server.fileWatcherType", "none"])
-            frontend_env["PLAN_PUBLIC_API_URL"] = ""
         frontend = subprocess.Popen(frontend_command, cwd=ROOT, env=frontend_env)
         processes.append(frontend)
         if proxy:
             if not wait_ready(frontend, f"{web_url}/_stcore/health", timeout=30):
                 print("页面启动失败，请查看 Streamlit 日志。", file=sys.stderr)
                 return 1
+            proxy_env = child_env.copy()
+            if sys.platform == "win32":
+                proxy_env.setdefault("PLAN_PROXY_BIND", "127.0.0.1")
             processes.append(subprocess.Popen(
-                ["caddy", "run", "--config", "deploy/Caddyfile", "--adapter", "caddyfile"],
-                cwd=ROOT, env=child_env,
+                [caddy, "run", "--config", "deploy/Caddyfile", "--adapter", "caddyfile"],
+                cwd=ROOT, env=proxy_env,
             ))
         while all(process.poll() is None for process in processes):
             time.sleep(0.25)

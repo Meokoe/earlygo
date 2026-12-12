@@ -4,11 +4,14 @@
 }
 
 :{$PORT:8080} {
+	bind {$PLAN_PROXY_BIND:0.0.0.0}
 	@planner path /health /plan /places/*
 	handle @planner {
 		reverse_proxy 127.0.0.1:8000
 	}
 	handle {
-		reverse_proxy 127.0.0.1:8501
+		reverse_proxy 127.0.0.1:8501 {
+			header_up X-EarlyGo-Same-Origin 1
+		}
 	}
 }
