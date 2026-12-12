@@ -1,6 +1,10 @@
 # EarlyGo
 
+<img src="web/assets/earlygo-mark.svg" width="76" alt="EarlyGo Logo" />
+
 EarlyGo 是一个提前出行规划智能助手。给定到达时间，它告诉你最晚几点出发、怎么走、花多少钱，保证赶得上。
+
+![EarlyGo React 界面预览](docs/earlygo-react-preview.jpg)
 
 ## 启动
 
