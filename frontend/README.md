@@ -1,6 +1,6 @@
 # EarlyGo 前端
 
-React 19 + Vite + Tailwind v3，对接同目录上一层的 FastAPI（默认 http://127.0.0.1:8000）。
+React 19 + Vite + Tailwind v3，对接项目的 FastAPI。
 
 ## 开发
 
@@ -19,7 +19,7 @@ npm run build          # 产物在 dist/，由后端或静态服务器托管
 
 - 地点联想与地图选点是旧版 Streamlit 前端的 1:1 移植，规格见仓库根目录 web/。
 - 地图用后端静态图拼接（不用高德 JS SDK）的原因与代价，见下方「已知取舍」。
-- 环境变量只有 VITE_API_URL（可选，默认 http://127.0.0.1:8000）。
+- `VITE_API_URL` 可选。开发默认 `http://127.0.0.1:8000`。生产默认使用同源，需将 `/health`、`/examples`、`/plan` 和 `/places/*` 转发给 FastAPI。
 
 ## 已知取舍
 

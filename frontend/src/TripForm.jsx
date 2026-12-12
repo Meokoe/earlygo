@@ -1,10 +1,44 @@
-import { useRef, useState } from 'react'
+import { useId, useRef, useState } from 'react'
 import { AnimatePresence, motion, useIsPresent } from 'framer-motion'
 import AdvancedTripOptions from './AdvancedTripOptions.jsx'
 import HotelField from './HotelField.jsx'
 import MapPickerDialog from './MapPickerDialog.jsx'
 import PlacePicker from './PlacePicker.jsx'
 import { transportModes } from './transportModes.js'
+
+const placeChoiceLabels = {
+  origin: '起点',
+  destination: '目的地',
+  departure_hub: '出发枢纽',
+  arrival_hub: '到达枢纽',
+}
+
+function PlaceChoice({ choice, onSelect }) {
+  const inputId = useId()
+  const descriptions = choice.candidates.map((place) => (
+    [...new Set([place.name, place.city, place.district, place.address].filter(Boolean))].join(' · ')
+  ))
+  return (
+    <div className="grid min-w-0 gap-1.5 text-sm font-semibold">
+      <label htmlFor={inputId}>确认{placeChoiceLabels[choice.field]}</label>
+      <select
+        id={inputId}
+        className="cloud-input"
+        value={choice.selectedId ?? ''}
+        onChange={(event) => onSelect(choice.field, event.target.value)}
+      >
+        <option value="" disabled>选择一个匹配地点</option>
+        {choice.candidates.map((place, index) => (
+          <option key={place.id} value={place.id}>
+            {descriptions[index]}
+            {descriptions.indexOf(descriptions[index]) !== descriptions.lastIndexOf(descriptions[index])
+              && place.coordinates && ' · ' + place.coordinates}
+          </option>
+        ))}
+      </select>
+    </div>
+  )
+}
 
 function PlanningCancel({ onCancel, reducedMotion }) {
   const button = useRef(null)
@@ -37,6 +71,7 @@ function PlanningCancel({ onCancel, reducedMotion }) {
 
 export default function TripForm({
   fields, onChange, onEditPlace, onCommitPlace, onSubmit, onCancel, onSelectHotel,
+  placeChoices, onSelectPlaceChoice,
   originCity, destinationCity, hotelCity,
   pending, error, mode, examples, selectedExample, onLoadExample, reducedMotion,
 }) {
@@ -143,6 +178,13 @@ export default function TripForm({
           </div>
 
           <AdvancedTripOptions fields={fields} onChange={onChange} disabled={pending} />
+
+          {placeChoices.length > 0 && (
+            <section aria-labelledby="place-choice-heading" className="grid min-w-0 gap-3">
+              <h3 id="place-choice-heading" className="text-sm font-semibold text-ink">请选择本次行程的匹配地点</h3>
+              {placeChoices.map((choice) => <PlaceChoice key={choice.field} choice={choice} onSelect={onSelectPlaceChoice} />)}
+            </section>
+          )}
 
           {recordedTrips.length > 0 && (
             <label className="grid min-w-0 gap-1.5 border-t border-white/[.15] pt-3 text-sm text-muted sm:grid-cols-[auto_minmax(0,1fr)] sm:items-center sm:gap-3">

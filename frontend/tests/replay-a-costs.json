@@ -1,0 +1,1147 @@
+{
+  "recorded_at": "2026-12-11T01:11:00+08:00",
+  "variants": [
+    {
+      "profile": "compact",
+      "latest_departure": "2026-12-12T07:13:00+08:00",
+      "service": "G1648",
+      "arrival_hub": "武夷山北站",
+      "arrival_connector": "taxi",
+      "hotel": "南平武夷山毅路征途青年旅舍",
+      "total": "¥178.5（已知小计，另有1段未核实）",
+      "total_unverified_count": 1,
+      "nodes": [
+        {
+          "layer": "local",
+          "label": "taxi",
+          "cost_range": {
+            "low": "18",
+            "high": "18",
+            "currency": "CNY",
+            "basis": "estimate",
+            "note": "出租车路线估算，不含网约车动态调价和叫车等待"
+          },
+          "accumulated_cost": {
+            "known_low": "178.5",
+            "known_high": "178.5",
+            "unverified_node_ids": [
+              "node-2"
+            ]
+          },
+          "segment": "¥18（估价）",
+          "cumulative": "¥18.0",
+          "unverified_count": 0
+        },
+        {
+          "layer": "terminal",
+          "label": "出发枢纽安检与检票缓冲",
+          "cost_range": {
+            "low": "0",
+            "high": "0",
+            "currency": "CNY",
+            "basis": "free",
+            "note": null
+          },
+          "accumulated_cost": {
+            "known_low": "160.5",
+            "known_high": "160.5",
+            "unverified_node_ids": [
+              "node-2"
+            ]
+          },
+          "segment": "¥0",
+          "cumulative": "¥18.0",
+          "unverified_count": 0
+        },
+        {
+          "layer": "scheduled",
+          "label": "G1648",
+          "cost_range": {
+            "low": "119.5",
+            "high": "119.5",
+            "currency": "CNY",
+            "basis": "fare",
+            "note": null
+          },
+          "accumulated_cost": {
+            "known_low": "160.5",
+            "known_high": "160.5",
+            "unverified_node_ids": [
+              "node-2"
+            ]
+          },
+          "segment": "¥119.5",
+          "cumulative": "¥137.5",
+          "unverified_count": 0
+        },
+        {
+          "layer": "wait",
+          "label": "衔接等待",
+          "cost_range": {
+            "low": "0",
+            "high": "0",
+            "currency": "CNY",
+            "basis": "free",
+            "note": null
+          },
+          "accumulated_cost": {
+            "known_low": "41",
+            "known_high": "41",
+            "unverified_node_ids": [
+              "node-2"
+            ]
+          },
+          "segment": "¥0",
+          "cumulative": "¥137.5",
+          "unverified_count": 0
+        },
+        {
+          "layer": "terminal",
+          "label": "抵达枢纽后出站或提取行李",
+          "cost_range": {
+            "low": "0",
+            "high": "0",
+            "currency": "CNY",
+            "basis": "free",
+            "note": null
+          },
+          "accumulated_cost": {
+            "known_low": "41",
+            "known_high": "41",
+            "unverified_node_ids": [
+              "node-2"
+            ]
+          },
+          "segment": "¥0",
+          "cumulative": "¥137.5",
+          "unverified_count": 0
+        },
+        {
+          "layer": "local",
+          "label": "taxi",
+          "cost_range": {
+            "low": "34",
+            "high": "34",
+            "currency": "CNY",
+            "basis": "estimate",
+            "note": "出租车路线估算，不含网约车动态调价和叫车等待"
+          },
+          "accumulated_cost": {
+            "known_low": "41",
+            "known_high": "41",
+            "unverified_node_ids": [
+              "node-2"
+            ]
+          },
+          "segment": "¥34（估价）",
+          "cumulative": "¥171.5",
+          "unverified_count": 0
+        },
+        {
+          "layer": "hotel",
+          "label": "酒店停靠",
+          "cost_range": null,
+          "accumulated_cost": {
+            "known_low": "7",
+            "known_high": "7",
+            "unverified_node_ids": [
+              "node-2"
+            ]
+          },
+          "segment": "未核实",
+          "cumulative": "¥171.5（已知小计，另有1段未核实）",
+          "unverified_count": 1
+        },
+        {
+          "layer": "local",
+          "label": "taxi",
+          "cost_range": {
+            "low": "7",
+            "high": "7",
+            "currency": "CNY",
+            "basis": "estimate",
+            "note": "出租车路线估算，不含网约车动态调价和叫车等待"
+          },
+          "accumulated_cost": {
+            "known_low": "7",
+            "known_high": "7",
+            "unverified_node_ids": []
+          },
+          "segment": "¥7（估价）",
+          "cumulative": "¥178.5（已知小计，另有1段未核实）",
+          "unverified_count": 1
+        },
+        {
+          "layer": "anchor",
+          "label": "到达锚点",
+          "cost_range": {
+            "low": "0",
+            "high": "0",
+            "currency": "CNY",
+            "basis": "free",
+            "note": null
+          },
+          "accumulated_cost": {
+            "known_low": "0",
+            "known_high": "0",
+            "unverified_node_ids": []
+          },
+          "segment": null,
+          "cumulative": "¥178.5（已知小计，另有1段未核实）",
+          "unverified_count": 1
+        }
+      ]
+    },
+    {
+      "profile": "conservative",
+      "latest_departure": "2026-12-12T06:50:00+08:00",
+      "service": "G1648",
+      "arrival_hub": "武夷山北站",
+      "arrival_connector": "taxi",
+      "hotel": "南平武夷山毅路征途青年旅舍",
+      "total": "¥178.5（已知小计，另有1段未核实）",
+      "total_unverified_count": 1,
+      "nodes": [
+        {
+          "layer": "local",
+          "label": "taxi",
+          "cost_range": {
+            "low": "18",
+            "high": "18",
+            "currency": "CNY",
+            "basis": "estimate",
+            "note": "出租车路线估算，不含网约车动态调价和叫车等待"
+          },
+          "accumulated_cost": {
+            "known_low": "178.5",
+            "known_high": "178.5",
+            "unverified_node_ids": [
+              "node-2"
+            ]
+          },
+          "segment": "¥18（估价）",
+          "cumulative": "¥18.0",
+          "unverified_count": 0
+        },
+        {
+          "layer": "terminal",
+          "label": "出发枢纽安检与检票缓冲",
+          "cost_range": {
+            "low": "0",
+            "high": "0",
+            "currency": "CNY",
+            "basis": "free",
+            "note": null
+          },
+          "accumulated_cost": {
+            "known_low": "160.5",
+            "known_high": "160.5",
+            "unverified_node_ids": [
+              "node-2"
+            ]
+          },
+          "segment": "¥0",
+          "cumulative": "¥18.0",
+          "unverified_count": 0
+        },
+        {
+          "layer": "scheduled",
+          "label": "G1648",
+          "cost_range": {
+            "low": "119.5",
+            "high": "119.5",
+            "currency": "CNY",
+            "basis": "fare",
+            "note": null
+          },
+          "accumulated_cost": {
+            "known_low": "160.5",
+            "known_high": "160.5",
+            "unverified_node_ids": [
+              "node-2"
+            ]
+          },
+          "segment": "¥119.5",
+          "cumulative": "¥137.5",
+          "unverified_count": 0
+        },
+        {
+          "layer": "wait",
+          "label": "衔接等待",
+          "cost_range": {
+            "low": "0",
+            "high": "0",
+            "currency": "CNY",
+            "basis": "free",
+            "note": null
+          },
+          "accumulated_cost": {
+            "known_low": "41",
+            "known_high": "41",
+            "unverified_node_ids": [
+              "node-2"
+            ]
+          },
+          "segment": "¥0",
+          "cumulative": "¥137.5",
+          "unverified_count": 0
+        },
+        {
+          "layer": "terminal",
+          "label": "抵达枢纽后出站或提取行李",
+          "cost_range": {
+            "low": "0",
+            "high": "0",
+            "currency": "CNY",
+            "basis": "free",
+            "note": null
+          },
+          "accumulated_cost": {
+            "known_low": "41",
+            "known_high": "41",
+            "unverified_node_ids": [
+              "node-2"
+            ]
+          },
+          "segment": "¥0",
+          "cumulative": "¥137.5",
+          "unverified_count": 0
+        },
+        {
+          "layer": "local",
+          "label": "taxi",
+          "cost_range": {
+            "low": "34",
+            "high": "34",
+            "currency": "CNY",
+            "basis": "estimate",
+            "note": "出租车路线估算，不含网约车动态调价和叫车等待"
+          },
+          "accumulated_cost": {
+            "known_low": "41",
+            "known_high": "41",
+            "unverified_node_ids": [
+              "node-2"
+            ]
+          },
+          "segment": "¥34（估价）",
+          "cumulative": "¥171.5",
+          "unverified_count": 0
+        },
+        {
+          "layer": "hotel",
+          "label": "酒店停靠",
+          "cost_range": null,
+          "accumulated_cost": {
+            "known_low": "7",
+            "known_high": "7",
+            "unverified_node_ids": [
+              "node-2"
+            ]
+          },
+          "segment": "未核实",
+          "cumulative": "¥171.5（已知小计，另有1段未核实）",
+          "unverified_count": 1
+        },
+        {
+          "layer": "local",
+          "label": "taxi",
+          "cost_range": {
+            "low": "7",
+            "high": "7",
+            "currency": "CNY",
+            "basis": "estimate",
+            "note": "出租车路线估算，不含网约车动态调价和叫车等待"
+          },
+          "accumulated_cost": {
+            "known_low": "7",
+            "known_high": "7",
+            "unverified_node_ids": []
+          },
+          "segment": "¥7（估价）",
+          "cumulative": "¥178.5（已知小计，另有1段未核实）",
+          "unverified_count": 1
+        },
+        {
+          "layer": "anchor",
+          "label": "到达锚点",
+          "cost_range": {
+            "low": "0",
+            "high": "0",
+            "currency": "CNY",
+            "basis": "free",
+            "note": null
+          },
+          "accumulated_cost": {
+            "known_low": "0",
+            "known_high": "0",
+            "unverified_node_ids": []
+          },
+          "segment": null,
+          "cumulative": "¥178.5（已知小计，另有1段未核实）",
+          "unverified_count": 1
+        }
+      ]
+    },
+    {
+      "profile": "compact",
+      "latest_departure": "2026-12-12T07:13:00+08:00",
+      "service": "G1648",
+      "arrival_hub": "武夷山北站",
+      "arrival_connector": "taxi",
+      "hotel": "武夷山九龙湾度假酒店",
+      "total": "¥185.5（已知小计，另有1段未核实）",
+      "total_unverified_count": 1,
+      "nodes": [
+        {
+          "layer": "local",
+          "label": "taxi",
+          "cost_range": {
+            "low": "18",
+            "high": "18",
+            "currency": "CNY",
+            "basis": "estimate",
+            "note": "出租车路线估算，不含网约车动态调价和叫车等待"
+          },
+          "accumulated_cost": {
+            "known_low": "185.5",
+            "known_high": "185.5",
+            "unverified_node_ids": [
+              "node-2"
+            ]
+          },
+          "segment": "¥18（估价）",
+          "cumulative": "¥18.0",
+          "unverified_count": 0
+        },
+        {
+          "layer": "terminal",
+          "label": "出发枢纽安检与检票缓冲",
+          "cost_range": {
+            "low": "0",
+            "high": "0",
+            "currency": "CNY",
+            "basis": "free",
+            "note": null
+          },
+          "accumulated_cost": {
+            "known_low": "167.5",
+            "known_high": "167.5",
+            "unverified_node_ids": [
+              "node-2"
+            ]
+          },
+          "segment": "¥0",
+          "cumulative": "¥18.0",
+          "unverified_count": 0
+        },
+        {
+          "layer": "scheduled",
+          "label": "G1648",
+          "cost_range": {
+            "low": "119.5",
+            "high": "119.5",
+            "currency": "CNY",
+            "basis": "fare",
+            "note": null
+          },
+          "accumulated_cost": {
+            "known_low": "167.5",
+            "known_high": "167.5",
+            "unverified_node_ids": [
+              "node-2"
+            ]
+          },
+          "segment": "¥119.5",
+          "cumulative": "¥137.5",
+          "unverified_count": 0
+        },
+        {
+          "layer": "wait",
+          "label": "衔接等待",
+          "cost_range": {
+            "low": "0",
+            "high": "0",
+            "currency": "CNY",
+            "basis": "free",
+            "note": null
+          },
+          "accumulated_cost": {
+            "known_low": "48",
+            "known_high": "48",
+            "unverified_node_ids": [
+              "node-2"
+            ]
+          },
+          "segment": "¥0",
+          "cumulative": "¥137.5",
+          "unverified_count": 0
+        },
+        {
+          "layer": "terminal",
+          "label": "抵达枢纽后出站或提取行李",
+          "cost_range": {
+            "low": "0",
+            "high": "0",
+            "currency": "CNY",
+            "basis": "free",
+            "note": null
+          },
+          "accumulated_cost": {
+            "known_low": "48",
+            "known_high": "48",
+            "unverified_node_ids": [
+              "node-2"
+            ]
+          },
+          "segment": "¥0",
+          "cumulative": "¥137.5",
+          "unverified_count": 0
+        },
+        {
+          "layer": "local",
+          "label": "taxi",
+          "cost_range": {
+            "low": "40",
+            "high": "40",
+            "currency": "CNY",
+            "basis": "estimate",
+            "note": "出租车路线估算，不含网约车动态调价和叫车等待"
+          },
+          "accumulated_cost": {
+            "known_low": "48",
+            "known_high": "48",
+            "unverified_node_ids": [
+              "node-2"
+            ]
+          },
+          "segment": "¥40（估价）",
+          "cumulative": "¥177.5",
+          "unverified_count": 0
+        },
+        {
+          "layer": "hotel",
+          "label": "酒店停靠",
+          "cost_range": null,
+          "accumulated_cost": {
+            "known_low": "8",
+            "known_high": "8",
+            "unverified_node_ids": [
+              "node-2"
+            ]
+          },
+          "segment": "未核实",
+          "cumulative": "¥177.5（已知小计，另有1段未核实）",
+          "unverified_count": 1
+        },
+        {
+          "layer": "local",
+          "label": "taxi",
+          "cost_range": {
+            "low": "8",
+            "high": "8",
+            "currency": "CNY",
+            "basis": "estimate",
+            "note": "出租车路线估算，不含网约车动态调价和叫车等待"
+          },
+          "accumulated_cost": {
+            "known_low": "8",
+            "known_high": "8",
+            "unverified_node_ids": []
+          },
+          "segment": "¥8（估价）",
+          "cumulative": "¥185.5（已知小计，另有1段未核实）",
+          "unverified_count": 1
+        },
+        {
+          "layer": "anchor",
+          "label": "到达锚点",
+          "cost_range": {
+            "low": "0",
+            "high": "0",
+            "currency": "CNY",
+            "basis": "free",
+            "note": null
+          },
+          "accumulated_cost": {
+            "known_low": "0",
+            "known_high": "0",
+            "unverified_node_ids": []
+          },
+          "segment": null,
+          "cumulative": "¥185.5（已知小计，另有1段未核实）",
+          "unverified_count": 1
+        }
+      ]
+    },
+    {
+      "profile": "conservative",
+      "latest_departure": "2026-12-11T19:06:00+08:00",
+      "service": "D2304",
+      "arrival_hub": "武夷山北站",
+      "arrival_connector": "taxi",
+      "hotel": "武夷山九龙湾度假酒店",
+      "total": "¥146.0（已知小计，另有2段未核实）",
+      "total_unverified_count": 2,
+      "nodes": [
+        {
+          "layer": "local",
+          "label": "taxi",
+          "cost_range": {
+            "low": "18",
+            "high": "18",
+            "currency": "CNY",
+            "basis": "estimate",
+            "note": "出租车路线估算，不含网约车动态调价和叫车等待"
+          },
+          "accumulated_cost": {
+            "known_low": "146.0",
+            "known_high": "146.0",
+            "unverified_node_ids": [
+              "node-2",
+              "node-5"
+            ]
+          },
+          "segment": "¥18（估价）",
+          "cumulative": "¥18.0",
+          "unverified_count": 0
+        },
+        {
+          "layer": "terminal",
+          "label": "出发枢纽安检与检票缓冲",
+          "cost_range": {
+            "low": "0",
+            "high": "0",
+            "currency": "CNY",
+            "basis": "free",
+            "note": null
+          },
+          "accumulated_cost": {
+            "known_low": "128.0",
+            "known_high": "128.0",
+            "unverified_node_ids": [
+              "node-2",
+              "node-5"
+            ]
+          },
+          "segment": "¥0",
+          "cumulative": "¥18.0",
+          "unverified_count": 0
+        },
+        {
+          "layer": "scheduled",
+          "label": "D2304",
+          "cost_range": {
+            "low": "80.0",
+            "high": "80.0",
+            "currency": "CNY",
+            "basis": "fare",
+            "note": null
+          },
+          "accumulated_cost": {
+            "known_low": "128.0",
+            "known_high": "128.0",
+            "unverified_node_ids": [
+              "node-2",
+              "node-5"
+            ]
+          },
+          "segment": "¥80.0",
+          "cumulative": "¥98.0",
+          "unverified_count": 0
+        },
+        {
+          "layer": "wait",
+          "label": "衔接等待",
+          "cost_range": null,
+          "accumulated_cost": {
+            "known_low": "48",
+            "known_high": "48",
+            "unverified_node_ids": [
+              "node-2",
+              "node-5"
+            ]
+          },
+          "segment": "未核实",
+          "cumulative": "¥98.0（已知小计，另有1段未核实）",
+          "unverified_count": 1
+        },
+        {
+          "layer": "terminal",
+          "label": "抵达枢纽后出站或提取行李",
+          "cost_range": {
+            "low": "0",
+            "high": "0",
+            "currency": "CNY",
+            "basis": "free",
+            "note": null
+          },
+          "accumulated_cost": {
+            "known_low": "48",
+            "known_high": "48",
+            "unverified_node_ids": [
+              "node-2"
+            ]
+          },
+          "segment": "¥0",
+          "cumulative": "¥98.0（已知小计，另有1段未核实）",
+          "unverified_count": 1
+        },
+        {
+          "layer": "local",
+          "label": "taxi",
+          "cost_range": {
+            "low": "40",
+            "high": "40",
+            "currency": "CNY",
+            "basis": "estimate",
+            "note": "出租车路线估算，不含网约车动态调价和叫车等待"
+          },
+          "accumulated_cost": {
+            "known_low": "48",
+            "known_high": "48",
+            "unverified_node_ids": [
+              "node-2"
+            ]
+          },
+          "segment": "¥40（估价）",
+          "cumulative": "¥138.0（已知小计，另有1段未核实）",
+          "unverified_count": 1
+        },
+        {
+          "layer": "hotel",
+          "label": "酒店停靠",
+          "cost_range": null,
+          "accumulated_cost": {
+            "known_low": "8",
+            "known_high": "8",
+            "unverified_node_ids": [
+              "node-2"
+            ]
+          },
+          "segment": "未核实",
+          "cumulative": "¥138.0（已知小计，另有2段未核实）",
+          "unverified_count": 2
+        },
+        {
+          "layer": "local",
+          "label": "taxi",
+          "cost_range": {
+            "low": "8",
+            "high": "8",
+            "currency": "CNY",
+            "basis": "estimate",
+            "note": "出租车路线估算，不含网约车动态调价和叫车等待"
+          },
+          "accumulated_cost": {
+            "known_low": "8",
+            "known_high": "8",
+            "unverified_node_ids": []
+          },
+          "segment": "¥8（估价）",
+          "cumulative": "¥146.0（已知小计，另有2段未核实）",
+          "unverified_count": 2
+        },
+        {
+          "layer": "anchor",
+          "label": "到达锚点",
+          "cost_range": {
+            "low": "0",
+            "high": "0",
+            "currency": "CNY",
+            "basis": "free",
+            "note": null
+          },
+          "accumulated_cost": {
+            "known_low": "0",
+            "known_high": "0",
+            "unverified_node_ids": []
+          },
+          "segment": null,
+          "cumulative": "¥146.0（已知小计，另有2段未核实）",
+          "unverified_count": 2
+        }
+      ]
+    },
+    {
+      "profile": "compact",
+      "latest_departure": "2026-12-12T07:13:00+08:00",
+      "service": "G1648",
+      "arrival_hub": "武夷山北站",
+      "arrival_connector": "taxi",
+      "hotel": "莫问小院",
+      "total": "¥183.5（已知小计，另有1段未核实）",
+      "total_unverified_count": 1,
+      "nodes": [
+        {
+          "layer": "local",
+          "label": "taxi",
+          "cost_range": {
+            "low": "18",
+            "high": "18",
+            "currency": "CNY",
+            "basis": "estimate",
+            "note": "出租车路线估算，不含网约车动态调价和叫车等待"
+          },
+          "accumulated_cost": {
+            "known_low": "183.5",
+            "known_high": "183.5",
+            "unverified_node_ids": [
+              "node-2"
+            ]
+          },
+          "segment": "¥18（估价）",
+          "cumulative": "¥18.0",
+          "unverified_count": 0
+        },
+        {
+          "layer": "terminal",
+          "label": "出发枢纽安检与检票缓冲",
+          "cost_range": {
+            "low": "0",
+            "high": "0",
+            "currency": "CNY",
+            "basis": "free",
+            "note": null
+          },
+          "accumulated_cost": {
+            "known_low": "165.5",
+            "known_high": "165.5",
+            "unverified_node_ids": [
+              "node-2"
+            ]
+          },
+          "segment": "¥0",
+          "cumulative": "¥18.0",
+          "unverified_count": 0
+        },
+        {
+          "layer": "scheduled",
+          "label": "G1648",
+          "cost_range": {
+            "low": "119.5",
+            "high": "119.5",
+            "currency": "CNY",
+            "basis": "fare",
+            "note": null
+          },
+          "accumulated_cost": {
+            "known_low": "165.5",
+            "known_high": "165.5",
+            "unverified_node_ids": [
+              "node-2"
+            ]
+          },
+          "segment": "¥119.5",
+          "cumulative": "¥137.5",
+          "unverified_count": 0
+        },
+        {
+          "layer": "wait",
+          "label": "衔接等待",
+          "cost_range": {
+            "low": "0",
+            "high": "0",
+            "currency": "CNY",
+            "basis": "free",
+            "note": null
+          },
+          "accumulated_cost": {
+            "known_low": "46",
+            "known_high": "46",
+            "unverified_node_ids": [
+              "node-2"
+            ]
+          },
+          "segment": "¥0",
+          "cumulative": "¥137.5",
+          "unverified_count": 0
+        },
+        {
+          "layer": "terminal",
+          "label": "抵达枢纽后出站或提取行李",
+          "cost_range": {
+            "low": "0",
+            "high": "0",
+            "currency": "CNY",
+            "basis": "free",
+            "note": null
+          },
+          "accumulated_cost": {
+            "known_low": "46",
+            "known_high": "46",
+            "unverified_node_ids": [
+              "node-2"
+            ]
+          },
+          "segment": "¥0",
+          "cumulative": "¥137.5",
+          "unverified_count": 0
+        },
+        {
+          "layer": "local",
+          "label": "taxi",
+          "cost_range": {
+            "low": "39",
+            "high": "39",
+            "currency": "CNY",
+            "basis": "estimate",
+            "note": "出租车路线估算，不含网约车动态调价和叫车等待"
+          },
+          "accumulated_cost": {
+            "known_low": "46",
+            "known_high": "46",
+            "unverified_node_ids": [
+              "node-2"
+            ]
+          },
+          "segment": "¥39（估价）",
+          "cumulative": "¥176.5",
+          "unverified_count": 0
+        },
+        {
+          "layer": "hotel",
+          "label": "酒店停靠",
+          "cost_range": null,
+          "accumulated_cost": {
+            "known_low": "7",
+            "known_high": "7",
+            "unverified_node_ids": [
+              "node-2"
+            ]
+          },
+          "segment": "未核实",
+          "cumulative": "¥176.5（已知小计，另有1段未核实）",
+          "unverified_count": 1
+        },
+        {
+          "layer": "local",
+          "label": "taxi",
+          "cost_range": {
+            "low": "7",
+            "high": "7",
+            "currency": "CNY",
+            "basis": "estimate",
+            "note": "出租车路线估算，不含网约车动态调价和叫车等待"
+          },
+          "accumulated_cost": {
+            "known_low": "7",
+            "known_high": "7",
+            "unverified_node_ids": []
+          },
+          "segment": "¥7（估价）",
+          "cumulative": "¥183.5（已知小计，另有1段未核实）",
+          "unverified_count": 1
+        },
+        {
+          "layer": "anchor",
+          "label": "到达锚点",
+          "cost_range": {
+            "low": "0",
+            "high": "0",
+            "currency": "CNY",
+            "basis": "free",
+            "note": null
+          },
+          "accumulated_cost": {
+            "known_low": "0",
+            "known_high": "0",
+            "unverified_node_ids": []
+          },
+          "segment": null,
+          "cumulative": "¥183.5（已知小计，另有1段未核实）",
+          "unverified_count": 1
+        }
+      ]
+    },
+    {
+      "profile": "conservative",
+      "latest_departure": "2026-12-11T19:06:00+08:00",
+      "service": "D2304",
+      "arrival_hub": "武夷山北站",
+      "arrival_connector": "taxi",
+      "hotel": "莫问小院",
+      "total": "¥144.0（已知小计，另有2段未核实）",
+      "total_unverified_count": 2,
+      "nodes": [
+        {
+          "layer": "local",
+          "label": "taxi",
+          "cost_range": {
+            "low": "18",
+            "high": "18",
+            "currency": "CNY",
+            "basis": "estimate",
+            "note": "出租车路线估算，不含网约车动态调价和叫车等待"
+          },
+          "accumulated_cost": {
+            "known_low": "144.0",
+            "known_high": "144.0",
+            "unverified_node_ids": [
+              "node-2",
+              "node-5"
+            ]
+          },
+          "segment": "¥18（估价）",
+          "cumulative": "¥18.0",
+          "unverified_count": 0
+        },
+        {
+          "layer": "terminal",
+          "label": "出发枢纽安检与检票缓冲",
+          "cost_range": {
+            "low": "0",
+            "high": "0",
+            "currency": "CNY",
+            "basis": "free",
+            "note": null
+          },
+          "accumulated_cost": {
+            "known_low": "126.0",
+            "known_high": "126.0",
+            "unverified_node_ids": [
+              "node-2",
+              "node-5"
+            ]
+          },
+          "segment": "¥0",
+          "cumulative": "¥18.0",
+          "unverified_count": 0
+        },
+        {
+          "layer": "scheduled",
+          "label": "D2304",
+          "cost_range": {
+            "low": "80.0",
+            "high": "80.0",
+            "currency": "CNY",
+            "basis": "fare",
+            "note": null
+          },
+          "accumulated_cost": {
+            "known_low": "126.0",
+            "known_high": "126.0",
+            "unverified_node_ids": [
+              "node-2",
+              "node-5"
+            ]
+          },
+          "segment": "¥80.0",
+          "cumulative": "¥98.0",
+          "unverified_count": 0
+        },
+        {
+          "layer": "wait",
+          "label": "衔接等待",
+          "cost_range": null,
+          "accumulated_cost": {
+            "known_low": "46",
+            "known_high": "46",
+            "unverified_node_ids": [
+              "node-2",
+              "node-5"
+            ]
+          },
+          "segment": "未核实",
+          "cumulative": "¥98.0（已知小计，另有1段未核实）",
+          "unverified_count": 1
+        },
+        {
+          "layer": "terminal",
+          "label": "抵达枢纽后出站或提取行李",
+          "cost_range": {
+            "low": "0",
+            "high": "0",
+            "currency": "CNY",
+            "basis": "free",
+            "note": null
+          },
+          "accumulated_cost": {
+            "known_low": "46",
+            "known_high": "46",
+            "unverified_node_ids": [
+              "node-2"
+            ]
+          },
+          "segment": "¥0",
+          "cumulative": "¥98.0（已知小计，另有1段未核实）",
+          "unverified_count": 1
+        },
+        {
+          "layer": "local",
+          "label": "taxi",
+          "cost_range": {
+            "low": "39",
+            "high": "39",
+            "currency": "CNY",
+            "basis": "estimate",
+            "note": "出租车路线估算，不含网约车动态调价和叫车等待"
+          },
+          "accumulated_cost": {
+            "known_low": "46",
+            "known_high": "46",
+            "unverified_node_ids": [
+              "node-2"
+            ]
+          },
+          "segment": "¥39（估价）",
+          "cumulative": "¥137.0（已知小计，另有1段未核实）",
+          "unverified_count": 1
+        },
+        {
+          "layer": "hotel",
+          "label": "酒店停靠",
+          "cost_range": null,
+          "accumulated_cost": {
+            "known_low": "7",
+            "known_high": "7",
+            "unverified_node_ids": [
+              "node-2"
+            ]
+          },
+          "segment": "未核实",
+          "cumulative": "¥137.0（已知小计，另有2段未核实）",
+          "unverified_count": 2
+        },
+        {
+          "layer": "local",
+          "label": "taxi",
+          "cost_range": {
+            "low": "7",
+            "high": "7",
+            "currency": "CNY",
+            "basis": "estimate",
+            "note": "出租车路线估算，不含网约车动态调价和叫车等待"
+          },
+          "accumulated_cost": {
+            "known_low": "7",
+            "known_high": "7",
+            "unverified_node_ids": []
+          },
+          "segment": "¥7（估价）",
+          "cumulative": "¥144.0（已知小计，另有2段未核实）",
+          "unverified_count": 2
+        },
+        {
+          "layer": "anchor",
+          "label": "到达锚点",
+          "cost_range": {
+            "low": "0",
+            "high": "0",
+            "currency": "CNY",
+            "basis": "free",
+            "note": null
+          },
+          "accumulated_cost": {
+            "known_low": "0",
+            "known_high": "0",
+            "unverified_node_ids": []
+          },
+          "segment": null,
+          "cumulative": "¥144.0（已知小计，另有2段未核实）",
+          "unverified_count": 2
+        }
+      ]
+    }
+  ]
+}

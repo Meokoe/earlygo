@@ -27,6 +27,12 @@ const blankForm = {
 }
 
 const replayRouteFields = ['origin', 'destination', 'arrivalDate', 'arrivalTime']
+const choiceFieldForInput = {
+  originCity: 'origin',
+  destinationCity: 'destination',
+  departureHub: 'departure_hub',
+  arrivalHub: 'arrival_hub',
+}
 
 function fieldsFromExample(example) {
   return {
@@ -63,6 +69,7 @@ export default function App() {
   const [catalog, setCatalog] = useState(null)
   const [mode, setMode] = useState('live')
   const [result, setResult] = useState(null)
+  const [placeChoices, setPlaceChoices] = useState([])
   const [pending, setPending] = useState(false)
   const [error, setError] = useState('')
   const activeRequest = useRef(null)
@@ -102,8 +109,22 @@ export default function App() {
   const originCity = placeCity(form.originCity, form.originMatch)
   const destinationCity = placeCity(form.destinationCity, form.destinationMatch)
 
+  function clearPlaceChoice(field) {
+    setPlaceChoices((current) => current.some((choice) => choice.field === field)
+      ? current.filter((choice) => choice.field !== field)
+      : current)
+  }
+
+  function selectPlaceChoice(field, selectedId) {
+    setPlaceChoices((current) => current.map((choice) => choice.field === field
+      ? { ...choice, selectedId }
+      : choice))
+    setError('')
+  }
+
   function changeField(event) {
     const { name, value, checked, type } = event.target
+    if (choiceFieldForInput[name]) clearPlaceChoice(choiceFieldForInput[name])
     setForm((current) => {
       const next = { ...current, [name]: type === 'checkbox' ? checked : value }
       if (name === 'hotelName') next.hotelMatch = null
@@ -128,12 +149,14 @@ export default function App() {
   }
 
   function editPlace(side) {
+    clearPlaceChoice(side)
     const match = side + 'Match'
     setForm((current) => current[match] ? { ...current, [match]: null } : current)
     setError('')
   }
 
   function commitPlace(side, hint) {
+    clearPlaceChoice(side)
     const match = hint.coordinates || 'match_id' in hint ? hint : null
     setForm((current) => ({ ...current, [side]: hint.text, [side + 'Match']: match }))
     setError('')
@@ -142,6 +165,7 @@ export default function App() {
   function loadExample(id) {
     if (!id) return
     setForm(fieldsFromExample(examples[id]))
+    setPlaceChoices([])
     setError('')
   }
 
@@ -181,14 +205,39 @@ export default function App() {
       hotel: visitHotel ? { purpose: 'drop_bags', hotel: hotelName ? hotelHint : null } : null,
     }
 
+    const confirmed = {}
+    for (const choice of placeChoices) {
+      const hint = draft[choice.field]
+      if (!hint || hint.text !== choice.query || (hint.city ?? null) !== (choice.city ?? null)) continue
+      const candidate = choice.candidates.find((place) => place.id === choice.selectedId)
+      if (!candidate) {
+        setError('请先确认匹配到的地点。')
+        return
+      }
+      confirmed[choice.field] = { text: hint.text, match_id: candidate.id, city: candidate.city }
+      draft[choice.field] = { ...confirmed[choice.field], city: hint.city || candidate.city }
+    }
+
     const controller = new AbortController()
     activeRequest.current = controller
-    setForm((current) => ({ ...current, origin, destination, originMatch, destinationMatch }))
+    setForm((current) => ({
+      ...current,
+      origin,
+      destination,
+      originMatch: confirmed.origin ?? originMatch,
+      destinationMatch: confirmed.destination ?? destinationMatch,
+      departureHub: confirmed.departure_hub ?? current.departureHub,
+      arrivalHub: confirmed.arrival_hub ?? current.arrivalHub,
+    }))
+    setPlaceChoices([])
     setPending(true)
     setError('')
     try {
       const { data } = await api.post('/plan', draft, { signal: controller.signal })
-      if (activeRequest.current === controller) setResult(data)
+      if (activeRequest.current !== controller) return
+      const choices = data.place_choices?.filter((choice) => choice.candidates.length)
+      if (data.status === 'needs_input' && choices?.length) setPlaceChoices(choices)
+      else setResult(data)
     } catch {
       if (activeRequest.current === controller) setError('请求失败，请重试')
     } finally {
@@ -240,6 +289,8 @@ export default function App() {
                 onSubmit={submit}
                 onCancel={cancelPlan}
                 onSelectHotel={selectHotel}
+                placeChoices={placeChoices}
+                onSelectPlaceChoice={selectPlaceChoice}
                 originCity={originCity}
                 destinationCity={destinationCity}
                 hotelCity={destinationCity ?? replay?.destination.city}
