@@ -1,16 +1,9 @@
+import { transportModes as modes } from './transportModes.js'
+
 const profiles = [
   { id: 'conservative', title: '稳妥方案' },
   { id: 'compact', title: '紧凑方案' },
 ]
-
-const modes = {
-  walk: '步行',
-  bus: '公交',
-  metro: '地铁',
-  taxi: '出租车',
-  rail: '铁路',
-  flight: '飞机',
-}
 
 const states = {
   ok: '已核实',

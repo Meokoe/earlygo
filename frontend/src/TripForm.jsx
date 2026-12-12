@@ -1,8 +1,10 @@
 import { useRef, useState } from 'react'
 import { AnimatePresence, motion, useIsPresent } from 'framer-motion'
+import AdvancedTripOptions from './AdvancedTripOptions.jsx'
 import HotelField from './HotelField.jsx'
 import MapPickerDialog from './MapPickerDialog.jsx'
 import PlacePicker from './PlacePicker.jsx'
+import { transportModes } from './transportModes.js'
 
 function PlanningCancel({ onCancel, reducedMotion }) {
   const button = useRef(null)
@@ -34,7 +36,8 @@ function PlanningCancel({ onCancel, reducedMotion }) {
 }
 
 export default function TripForm({
-  fields, onChange, onEditPlace, onCommitPlace, onSubmit, onCancel, onSelectHotel, hotelCity,
+  fields, onChange, onEditPlace, onCommitPlace, onSubmit, onCancel, onSelectHotel,
+  originCity, destinationCity, hotelCity,
   pending, error, mode, examples, selectedExample, onLoadExample, reducedMotion,
 }) {
   const recordedTrips = Object.entries(examples)
@@ -56,7 +59,7 @@ export default function TripForm({
               label="从哪里出发"
               placeholder="地标、地址或上车点"
               value={fields.originMatch ?? { text: fields.origin }}
-              city={fields.originMatch?.city ?? fields.lastOriginCity}
+              city={originCity}
               mode={mode}
               disabled={pending}
               onEdit={onEditPlace}
@@ -68,7 +71,7 @@ export default function TripForm({
               label="要去哪里"
               placeholder="地标、地址或入口"
               value={fields.destinationMatch ?? { text: fields.destination }}
-              city={fields.destinationMatch?.city}
+              city={destinationCity}
               mode={mode}
               disabled={pending}
               onEdit={onEditPlace}
@@ -103,16 +106,27 @@ export default function TripForm({
           </div>
 
           <div>
-            <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm font-semibold">
-              <input
-                className="size-5 accent-focus"
-                name="visitHotel"
-                type="checkbox"
-                checked={fields.visitHotel}
-                onChange={onChange}
-              />
-              先去酒店放行李吗
-            </label>
+            <div className="grid gap-3 sm:grid-cols-2 sm:items-end">
+              <label className="grid min-w-0 gap-1.5 text-sm font-semibold">
+                交通偏好
+                <select className="cloud-input" name="preferredMode" value={fields.preferredMode} onChange={onChange}>
+                  <option value="">自动</option>
+                  {Object.entries(transportModes).map(([id, label]) => (
+                    <option key={id} value={id}>{label}优先</option>
+                  ))}
+                </select>
+              </label>
+              <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm font-semibold">
+                <input
+                  className="size-5 shrink-0 accent-focus"
+                  name="visitHotel"
+                  type="checkbox"
+                  checked={fields.visitHotel}
+                  onChange={onChange}
+                />
+                先去酒店放行李吗
+              </label>
+            </div>
             <AnimatePresence initial={false}>
               {fields.visitHotel && (
                 <HotelField
@@ -127,6 +141,8 @@ export default function TripForm({
               )}
             </AnimatePresence>
           </div>
+
+          <AdvancedTripOptions fields={fields} onChange={onChange} disabled={pending} />
 
           {recordedTrips.length > 0 && (
             <label className="grid min-w-0 gap-1.5 border-t border-white/[.15] pt-3 text-sm text-muted sm:grid-cols-[auto_minmax(0,1fr)] sm:items-center sm:gap-3">

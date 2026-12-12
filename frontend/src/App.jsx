@@ -16,6 +16,14 @@ const blankForm = {
   arrivalTime: '',
   visitHotel: false,
   hotelName: '',
+  preferredMode: '',
+  allowedModes: [],
+  highSpeedOnly: false,
+  allowFallback: true,
+  originCity: '',
+  destinationCity: '',
+  departureHub: null,
+  arrivalHub: null,
 }
 
 const replayRouteFields = ['origin', 'destination', 'arrivalDate', 'arrivalTime']
@@ -30,7 +38,24 @@ function fieldsFromExample(example) {
     arrivalTime: example.arrival_clock,
     visitHotel: Boolean(example.hotel),
     hotelName: example.hotel?.hotel?.text ?? '',
+    preferredMode: example.transport?.preferred_modes?.[0] ?? '',
+    allowedModes: example.transport?.allowed_modes ?? [],
+    highSpeedOnly: example.transport?.high_speed_only ?? false,
+    allowFallback: example.transport?.allow_fallback ?? true,
+    originCity: '',
+    destinationCity: '',
+    departureHub: example.departure_hub ?? null,
+    arrivalHub: example.arrival_hub ?? null,
   }
+}
+
+function placeCity(manual, match) {
+  return manual.trim() || match?.city || undefined
+}
+
+function hubHint(hint) {
+  const text = hint?.text.trim()
+  return text ? { ...hint, text } : undefined
 }
 
 export default function App() {
@@ -74,12 +99,20 @@ export default function App() {
     const fields = fieldsFromExample(example)
     return replayRouteFields.every((key) => fields[key] === normalizedFields[key])
   }) ?? []
+  const originCity = placeCity(form.originCity, form.originMatch)
+  const destinationCity = placeCity(form.destinationCity, form.destinationMatch)
 
   function changeField(event) {
     const { name, value, checked, type } = event.target
     setForm((current) => {
       const next = { ...current, [name]: type === 'checkbox' ? checked : value }
       if (name === 'hotelName') next.hotelMatch = null
+      if (name === 'departureHub' || name === 'arrivalHub') next[name] = { text: value }
+      if (name === 'allowedModes') {
+        next.allowedModes = checked
+          ? [...current.allowedModes, value]
+          : current.allowedModes.filter((mode) => mode !== value)
+      }
       return next
     })
     setError('')
@@ -108,7 +141,7 @@ export default function App() {
 
   function loadExample(id) {
     if (!id) return
-    setForm((current) => ({ ...fieldsFromExample(examples[id]), lastOriginCity: current.lastOriginCity }))
+    setForm(fieldsFromExample(examples[id]))
     setError('')
   }
 
@@ -135,8 +168,16 @@ export default function App() {
     const hotelHint = form.hotelMatch ?? (recordedHotel?.text === hotelName ? recordedHotel : { text: hotelName })
     const draft = {
       ...route,
-      origin: originMatch ?? { text: origin },
-      destination: destinationMatch ?? { text: destination },
+      origin: { ...(originMatch ?? { text: origin }), city: placeCity(form.originCity, originMatch) },
+      destination: { ...(destinationMatch ?? { text: destination }), city: placeCity(form.destinationCity, destinationMatch) },
+      departure_hub: hubHint(form.departureHub),
+      arrival_hub: hubHint(form.arrivalHub),
+      transport: {
+        preferred_modes: form.preferredMode ? [form.preferredMode] : [],
+        allowed_modes: form.allowedModes,
+        high_speed_only: form.highSpeedOnly,
+        allow_fallback: form.allowFallback,
+      },
       hotel: visitHotel ? { purpose: 'drop_bags', hotel: hotelName ? hotelHint : null } : null,
     }
 
@@ -147,11 +188,7 @@ export default function App() {
     setError('')
     try {
       const { data } = await api.post('/plan', draft, { signal: controller.signal })
-      if (activeRequest.current === controller) {
-        const originCity = data.request?.origin?.city
-        if (originCity) setForm((current) => ({ ...current, lastOriginCity: originCity }))
-        setResult(data)
-      }
+      if (activeRequest.current === controller) setResult(data)
     } catch {
       if (activeRequest.current === controller) setError('请求失败，请重试')
     } finally {
@@ -203,7 +240,9 @@ export default function App() {
                 onSubmit={submit}
                 onCancel={cancelPlan}
                 onSelectHotel={selectHotel}
-                hotelCity={form.destinationMatch?.city ?? replay?.destination.city}
+                originCity={originCity}
+                destinationCity={destinationCity}
+                hotelCity={destinationCity ?? replay?.destination.city}
                 pending={pending}
                 error={error}
                 mode={mode}
