@@ -115,4 +115,7 @@ reverse-trip rag-eval
 
 ## 已知取舍
 
-地图静态图方案的原因与代价见[前端 README 的「已知取舍」](frontend/README.md#已知取舍)。
+前端选点弹窗的地图，用的是后端 `GET /places/map` 拼出的 1024×768 静态图，不用高德 JS SDK。
+三条理由：浏览器不持有任何 provider 密钥；`PLAN_DATA_MODE=cache` 时能零外部请求跑通；
+换 SDK 只换来拖动手感。代价（换帧重绘、命令式 DOM 包在 useEffect 里）与「何时该换」的判据，
+见[前端 README 的「已知取舍」](frontend/README.md#已知取舍)。
