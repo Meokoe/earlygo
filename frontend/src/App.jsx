@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence } from 'framer-motion'
 import { api } from './api.js'
 import { EntryMasthead, EntrySlogan, FormReveal, TripScreen } from './EntryMotion.jsx'
-import PlanResults from './PlanResults.jsx'
+import PlanResults, { PlanFeedback } from './PlanResults.jsx'
 import TripForm from './TripForm.jsx'
 import { useEntryMotion } from './useEntryMotion.js'
 import cloudMark from './assets/earlygo-mark.svg'
@@ -64,11 +64,17 @@ function hubHint(hint) {
   return text ? { ...hint, text } : undefined
 }
 
+function hasPlan(result) {
+  return result?.variants.some((variant) => variant.nodes.length > 0)
+}
+
 export default function App() {
   const [form, setForm] = useState(blankForm)
   const [catalog, setCatalog] = useState(null)
   const [mode, setMode] = useState('live')
   const [result, setResult] = useState(null)
+  const [savedResult, setSavedResult] = useState(null)
+  const [selectedItinerary, setSelectedItinerary] = useState('')
   const [placeChoices, setPlaceChoices] = useState([])
   const [pending, setPending] = useState(false)
   const [error, setError] = useState('')
@@ -108,6 +114,12 @@ export default function App() {
   }) ?? []
   const originCity = placeCity(form.originCity, form.originMatch)
   const destinationCity = placeCity(form.destinationCity, form.destinationMatch)
+  const showResults = hasPlan(result)
+
+  function clearFeedback() {
+    setError('')
+    setResult(null)
+  }
 
   function clearPlaceChoice(field) {
     setPlaceChoices((current) => current.some((choice) => choice.field === field)
@@ -136,7 +148,7 @@ export default function App() {
       }
       return next
     })
-    setError('')
+    clearFeedback()
   }
 
   function selectHotel(option) {
@@ -145,28 +157,30 @@ export default function App() {
       hotelName: option.name,
       hotelMatch: { text: option.name, match_id: option.id, city: option.city },
     }))
-    setError('')
+    clearFeedback()
   }
 
   function editPlace(side) {
     clearPlaceChoice(side)
     const match = side + 'Match'
     setForm((current) => current[match] ? { ...current, [match]: null } : current)
-    setError('')
+    clearFeedback()
   }
 
   function commitPlace(side, hint) {
     clearPlaceChoice(side)
     const match = hint.coordinates || 'match_id' in hint ? hint : null
     setForm((current) => ({ ...current, [side]: hint.text, [side + 'Match']: match }))
-    setError('')
+    clearFeedback()
   }
 
   function loadExample(id) {
     if (!id) return
     setForm(fieldsFromExample(examples[id]))
     setPlaceChoices([])
-    setError('')
+    setSavedResult(null)
+    setSelectedItinerary('')
+    clearFeedback()
   }
 
   async function submit(event) {
@@ -231,13 +245,17 @@ export default function App() {
     }))
     setPlaceChoices([])
     setPending(true)
-    setError('')
+    clearFeedback()
     try {
       const { data } = await api.post('/plan', draft, { signal: controller.signal })
       if (activeRequest.current !== controller) return
       const choices = data.place_choices?.filter((choice) => choice.candidates.length)
       if (data.status === 'needs_input' && choices?.length) setPlaceChoices(choices)
-      else setResult(data)
+      if (hasPlan(data)) {
+        setSavedResult(data)
+        setSelectedItinerary('')
+      }
+      setResult(data)
     } catch {
       if (activeRequest.current === controller) setError('请求失败，请重试')
     } finally {
@@ -265,18 +283,23 @@ export default function App() {
       <EntryMasthead catalog={catalog && { ...catalog, data_mode: mode }} phase={phase} />
 
       <AnimatePresence initial={false} mode="wait" onExitComplete={() => window.scrollTo(0, 0)}>
-        {result ? (
+        {showResults ? (
           <TripScreen
             key="results"
             className="mx-auto w-full max-w-6xl px-4 pb-10 pt-2 sm:px-8 sm:pt-6"
             reducedMotion={reducedMotion}
           >
-            <PlanResults result={result} onBack={() => setResult(null)} />
+            <PlanResults
+              result={result}
+              selectedItinerary={selectedItinerary}
+              onSelectItinerary={setSelectedItinerary}
+              onBack={() => setResult(null)}
+            />
           </TripScreen>
         ) : (
           <TripScreen
             key="form"
-            className="mx-auto flex w-full max-w-[692px] flex-1 flex-col justify-center px-4 pb-8 pt-3 sm:pb-16"
+            className="plan-input-screen mx-auto flex w-full max-w-[692px] flex-1 flex-col justify-center px-4 pb-8 pt-3 sm:pb-16"
             reducedMotion={reducedMotion}
           >
             <EntrySlogan phase={phase} />
@@ -302,6 +325,18 @@ export default function App() {
                 onLoadExample={loadExample}
                 reducedMotion={reducedMotion}
               />
+              {result && <PlanFeedback result={result} />}
+              {savedResult && !pending && (
+                <div className="plan-fixed-action mt-3 flex justify-center">
+                  <button
+                    type="button"
+                    className="cloud-action cloud-cancel min-h-14 px-5"
+                    onClick={() => setResult(savedResult)}
+                  >
+                    返回查看出行方案
+                  </button>
+                </div>
+              )}
               <footer className="mt-7 flex items-end justify-center gap-1 text-muted sm:hidden">
                 <img src={cloudMark} alt="" className="h-12 w-14" />
                 <span lang="en" className="font-brand text-sm font-bold">Created By Meokoe</span>

@@ -51,7 +51,7 @@ function PlanningCancel({ onCancel, reducedMotion }) {
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={offset}
       transition={{ duration: reducedMotion ? 0 : 0.23, ease: 'easeOut' }}
-      className="mt-3 flex justify-center"
+      className="plan-fixed-action mt-3 flex justify-center"
       onAnimationComplete={() => {
         if (present) button.current?.scrollIntoView({ block: 'nearest', behavior: reducedMotion ? 'auto' : 'smooth' })
       }}

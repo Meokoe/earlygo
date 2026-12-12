@@ -92,6 +92,15 @@
     box-shadow: 0 8px 22px #0007;
   }
 
+  .plan-return-bar {
+    position: absolute;
+    inset: 0 0 auto auto;
+  }
+
+  .plan-overview {
+    padding-inline-end: 8.5rem;
+  }
+
   .hotel-suggestions {
     @apply max-h-52 divide-y divide-white/10 overflow-y-auto border border-white/20 bg-[#171b22];
     border-radius: var(--cloud-option);
@@ -127,6 +136,37 @@
       order: 1;
       width: 100%;
       box-shadow: none;
+    }
+
+    .plan-return-bar {
+      position: sticky;
+      z-index: 5;
+      top: env(safe-area-inset-top, 0px);
+      padding-bottom: 0.5rem;
+    }
+
+    .plan-return-bar button {
+      width: 100%;
+    }
+
+    .plan-overview {
+      padding-inline-end: 0;
+    }
+
+    .plan-fixed-action {
+      position: fixed;
+      z-index: 5;
+      inset: auto max(1rem, env(safe-area-inset-right)) calc(0.55rem + env(safe-area-inset-bottom))
+        max(1rem, env(safe-area-inset-left));
+      margin-top: 0;
+    }
+
+    .plan-fixed-action button {
+      width: 100%;
+    }
+
+    .plan-input-screen:has(.plan-fixed-action) {
+      padding-bottom: calc(5rem + env(safe-area-inset-bottom));
     }
   }
 }
