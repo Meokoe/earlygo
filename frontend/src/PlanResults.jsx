@@ -1,5 +1,6 @@
 import { transportModes as modes } from './transportModes.js'
 import { costsInDepartureOrder, formatAccumulated, formatCost, formatTotal } from './planDisplay.js'
+import PlanNodeDetails from './PlanNodeDetails.jsx'
 
 const profiles = [
   { id: 'conservative', title: '稳妥方案' },
@@ -28,7 +29,7 @@ function TimelineNode({ node, cumulative }) {
   else if (node.layer === 'local') title = modes[mode] ?? title
 
   return (
-    <li className="break-words border-t border-white/10 py-3">
+    <li className="plan-timeline-node break-words border-t border-white/10 py-3">
       <p className="text-sm font-semibold">
         {title}
         {node.planned_minutes > 0 && (
@@ -49,6 +50,7 @@ function TimelineNode({ node, cumulative }) {
         )}
         <span><span>累计</span> <strong className="font-semibold text-ink">{formatAccumulated(cumulative)}</strong></span>
       </div>
+      <PlanNodeDetails node={node} />
     </li>
   )
 }
@@ -73,6 +75,22 @@ function Timeline({ variant }) {
         {nodes.map(({ node, cumulative }) => <TimelineNode key={node.id} node={node} cumulative={cumulative} />)}
       </ol>
     </div>
+  )
+}
+
+export function PlanIssues({ issues }) {
+  if (!issues?.length) return null
+  return (
+    <details open className="mb-4 break-words rounded-xl border border-white/15 bg-canvas/60 px-3 py-2 text-sm text-muted">
+      <summary className="cursor-pointer font-medium text-ink">查看 {issues.length} 项待核实信息</summary>
+      <ul className="mt-1 list-disc space-y-1 ps-5">
+        {issues.map((issue, index) => (
+          <li key={index}>
+            {issue === 'RAG: no_evidence' ? '部分环节缺少适用证据，可展开对应节点查看原因。' : issue}
+          </li>
+        ))}
+      </ul>
+    </details>
   )
 }
 
@@ -103,6 +121,7 @@ export default function PlanResults({ result, onBack }) {
         </button>
       </div>
 
+      <PlanIssues issues={result.issues} />
       {variants.length ? (
         <div className="grid items-start gap-4 md:grid-cols-2">
           {profiles.map((profile) => {
@@ -130,11 +149,6 @@ export default function PlanResults({ result, onBack }) {
       ) : (
         <div className="cloud-panel px-5 py-6 sm:px-8">
           <p className="text-sm">{result.status === 'needs_input' ? '请返回修改，补充更具体的地点。' : '请返回修改地点或到达时间。'}</p>
-          {result.issues.length > 0 && (
-            <ul className="mt-3 list-disc space-y-1 break-words ps-5 text-sm text-muted">
-              {result.issues.map((issue, index) => <li key={index}>{issue}</li>)}
-            </ul>
-          )}
         </div>
       )}
     </section>
