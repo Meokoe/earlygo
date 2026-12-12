@@ -112,3 +112,7 @@ reverse-trip rag-eval
 本地测试可运行 `python -m unittest discover -s tests -v`。其中 A、B、C1 的 CLI 合同测试只替换数据边界，验证真实 CLI 的文本和 JSON Schema，包括 A/C1 跨日及无班次，以及 B 的打车费用缺失。安装开发测试依赖可使用 `python -m pip install -e '.[test]'`。 [RAG 过滤对照记录](reverse_trip/rag/EVALUATION.md)
 
 [MVP 验收一页纸](ACCEPTANCE_SUMMARY.md)汇总 A、B、C1 的通过条件、实测数据和额度。[实时验收记录](ACCEPTANCE.md)保留接口探测、逐段费用和回归细节。
+
+## 已知取舍
+
+地图静态图方案的原因与代价见[前端 README 的「已知取舍」](frontend/README.md#已知取舍)。

@@ -1,19 +1,25 @@
-# React + Vite
+# EarlyGo 前端
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+React 19 + Vite + Tailwind v3，对接同目录上一层的 FastAPI（默认 http://127.0.0.1:8000）。
 
-Currently, two official plugins are available:
+## 开发
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```bash
+npm install
+npm run dev            # 需要后端已在 8000 端口运行
+```
 
-## React Compiler
+## 构建
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+```bash
+npm run build          # 产物在 dist/，由后端或静态服务器托管
+```
 
-## Expanding the Oxlint configuration
+## 说明
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+- 地点联想与地图选点是旧版 Streamlit 前端的 1:1 移植，规格见仓库根目录 web/。
+- 地图用后端静态图拼接（不用高德 JS SDK）的原因与代价，见[根目录 README 的「已知取舍」](../README.md#已知取舍)。
+- 环境变量只有 VITE_API_URL（可选，默认 http://127.0.0.1:8000）。
 
 ## 已知取舍
 
