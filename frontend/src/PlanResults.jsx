@@ -1,4 +1,5 @@
 import { transportModes as modes } from './transportModes.js'
+import { costsInDepartureOrder, formatAccumulated, formatCost, formatTotal } from './planDisplay.js'
 
 const profiles = [
   { id: 'conservative', title: '稳妥方案' },
@@ -16,7 +17,7 @@ function displayTime(value) {
   return value.slice(5, 16).replace('T', ' ')
 }
 
-function TimelineNode({ node }) {
+function TimelineNode({ node, cumulative }) {
   const [mode, ...lines] = node.label.split(' / ')
   const { from_place: from, to_place: to, service } = node
   const start = service?.scheduled_departure ?? node.latest_arrival
@@ -42,26 +43,34 @@ function TimelineNode({ node }) {
         <time dateTime={start}>{displayTime(start)}</time>
         {start !== end && <><span aria-hidden="true">–</span><time dateTime={end}>{displayTime(end)}</time></>}
       </p>
+      <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-sm text-muted">
+        {node.layer !== 'anchor' && (
+          <span><span>单段</span> <strong className="font-semibold text-ink">{formatCost(node.cost_range)}</strong></span>
+        )}
+        <span><span>累计</span> <strong className="font-semibold text-ink">{formatAccumulated(cumulative)}</strong></span>
+      </div>
     </li>
   )
 }
 
 function Timeline({ variant }) {
-  // The API returns nodes in the order used by its backward planner.
-  const nodes = [...variant.nodes].reverse()
-  const start = variant.latest_departure ?? nodes[0].latest_arrival
+  const nodes = costsInDepartureOrder(variant.nodes)
+  const start = variant.latest_departure ?? nodes[0].node.latest_arrival
 
   return (
     <div className="mt-3 min-w-0">
       <p className="text-sm text-muted">{modes[variant.mode] ?? variant.mode}</p>
+      <p className="mt-1 text-sm text-muted">
+        <span>行程费用</span> <strong className="font-semibold text-ink">{formatTotal(variant)}</strong>
+      </p>
       <ol className="mt-2">
         <li className="pb-3">
-          <p className="text-sm font-semibold">起点 · {nodes[0].from_place.name}</p>
+          <p className="text-sm font-semibold">起点 · {nodes[0].node.from_place.name}</p>
           <p className="mt-1 text-sm text-muted">
             最晚出发 <time className="font-semibold tabular-nums text-ink" dateTime={start}>{displayTime(start)}</time>
           </p>
         </li>
-        {nodes.map((node) => <TimelineNode key={node.id} node={node} />)}
+        {nodes.map(({ node, cumulative }) => <TimelineNode key={node.id} node={node} cumulative={cumulative} />)}
       </ol>
     </div>
   )

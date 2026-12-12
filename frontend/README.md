@@ -21,6 +21,15 @@ npm run build          # 产物在 dist/，由后端或静态服务器托管
 - 地图用后端静态图拼接（不用高德 JS SDK）的原因与代价，见下方「已知取舍」。
 - `VITE_API_URL` 可选。开发默认 `http://127.0.0.1:8000`。生产默认使用同源，需将 `/health`、`/examples`、`/plan` 和 `/places/*` 转发给 FastAPI。
 
+## 费用回归
+
+在 `frontend/` 运行 `npm exec --yes --package=vitest@5.1.2 -- vitest run --globals tests/planDisplay.test.js`。
+测试逐项对照 A 回放的 6 个变体、54 个节点。项目根目录下可用
+`python -B -m unittest discover -s frontend/tests -p test_replay_costs.py` 复核快照与旧版网页。
+
+旧版网页与 CLI 共用 Python 金额格式化。网页将费用备注放在节点的「查看原因」，
+并按出发顺序显示累计。快照保留网页原文，包括「另有1段未核实」中的空格规则。
+
 ## 已知取舍
 
 ### 地图用后端静态图拼接，不用高德 JS SDK
