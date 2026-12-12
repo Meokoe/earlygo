@@ -1,0 +1,189 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@font-face {
+  font-family: Kalam;
+  src: url('./assets/kalam-bold-latin.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+    --glass: rgb(19 23 29 / 76%);
+    --glass-edge: rgb(232 239 248 / 27%);
+    --cloud-card: 30px 23px 33px 25px / 23px 27px 23px 28px;
+    --cloud-option: 23px 16px 24px 17px / 19px 15px 19px 15px;
+    --cloud-action: 35px 24px 39px 29px / 23px 20px 24px 18px;
+  }
+
+  body {
+    @apply bg-canvas font-sans text-ink antialiased;
+  }
+
+  body:has(.intro-cover) {
+    overflow: hidden;
+  }
+}
+
+@layer components {
+  .intro-cover[aria-disabled="false"] {
+    cursor: pointer;
+  }
+
+  .station-scene::after {
+    content: '';
+    @apply absolute inset-0;
+    background: linear-gradient(180deg, rgb(8 11 15 / 55%), rgb(8 11 15 / 30%) 48%, rgb(8 11 15 / 76%));
+  }
+
+  .cloud-panel {
+    @apply relative isolate border shadow-lg backdrop-blur-[18px] backdrop-saturate-[1.1];
+    border-radius: var(--cloud-card);
+    border-color: var(--glass-edge);
+    background: var(--glass);
+  }
+
+  .cloud-input {
+    @apply min-h-11 w-full min-w-0 border border-white/20 bg-canvas/[.65] px-3.5 py-2 text-base font-normal text-ink placeholder:text-muted/75 focus:border-focus focus:outline-none focus:ring-2 focus:ring-focus/25;
+    border-radius: var(--cloud-option);
+  }
+
+  .cloud-action {
+    @apply relative isolate inline-flex min-h-12 items-center justify-center gap-2 px-4 py-2 font-semibold text-canvas focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-wait disabled:opacity-75;
+    border-radius: var(--cloud-action);
+  }
+
+  .cloud-action::before {
+    content: '';
+    @apply absolute inset-0 -z-10 bg-cloud;
+    border-radius: inherit;
+  }
+
+  .cloud-action:active::before {
+    @apply bg-white;
+  }
+
+  .cloud-cancel {
+    filter: drop-shadow(0 6px 14px rgb(0 0 0 / 36%));
+  }
+
+  .hotel-suggestions {
+    @apply max-h-52 divide-y divide-white/10 overflow-y-auto border border-white/20 bg-[#171b22];
+    border-radius: var(--cloud-option);
+  }
+
+  @media (hover: hover) {
+    .hotel-suggestions [role="option"]:hover {
+      @apply bg-white/10;
+    }
+  }
+
+  @media (max-width: 767px) {
+    :root {
+      --cloud-card: 19px 14px 21px 16px / 15px 18px 14px 17px;
+      --cloud-option: 15px 11px 16px 13px / 13px 10px 13px 11px;
+      --cloud-action: 25px 18px 27px 21px / 17px 16px 19px 15px;
+    }
+
+    .station-scene img {
+      @apply object-[62%_50%];
+    }
+
+    .cloud-panel {
+      @apply backdrop-blur-[9px];
+    }
+  }
+}
+
+@supports (clip-path: shape(from 0% 0%, line to 100% 100%, close)) {
+  .cloud-cancel::before {
+    clip-path: shape(
+      from 5px 54%,
+      curve to 10% 17% with 2px 30% / 6% 12%,
+      curve to 33% 16% with 12% -3% / 28% -2%,
+      curve to 47% 12% with 36% 1% / 43% 2%,
+      curve to 77% 19% with 53% -3% / 70% -3%,
+      curve to calc(100% - 4px) 46% with 87% -4% / calc(100% - 4px) 15%,
+      curve to 91% 84% with calc(100% - 4px) 69% / 97% 83%,
+      curve to 71% 87% with 89% 103% / 78% 108%,
+      curve to 57% 91% with 67% 98% / 62% 101%,
+      curve to 24% 83% with 51% 104% / 31% 107%,
+      curve to 5px 54% with 12% 109% / 1px 86%,
+      close
+    );
+  }
+
+  .cloud-panel {
+    --cloud-outline: shape(
+      from 15px 48px,
+      curve to 10% 19px with 16px 30px / 6% 12px,
+      curve to 27% 25px with 12% -6px / 23% -6px,
+      curve to 39% 19px with 30% 6px / 35% 5px,
+      curve to 69% 29px with 45% -6px / 62% -6px,
+      curve to 84% 20px with 73% 10px / 80% 12px,
+      curve to calc(100% - 17px) 51px with 91% 12px / calc(100% - 11px) 35px,
+      curve to calc(100% - 11px) max(60px, 29%) with 100% 55px / calc(100% - 1px) max(57px, 24%),
+      curve to calc(100% - 17px) 68% with 100% 38% / 100% 58%,
+      curve to calc(100% - 10px) min(calc(100% - 48px), 87%) with calc(100% - 3px) 75% / calc(100% - 1px) 82%,
+      curve to 86% calc(100% - 23px) with calc(100% - 14px) calc(100% - 28px) / 91% calc(100% - 19px),
+      curve to 65% calc(100% - 28px) with 83% 100% / 71% 100%,
+      curve to 54% calc(100% - 25px) with 62% calc(100% - 14px) / 56% calc(100% - 12px),
+      curve to 25% calc(100% - 21px) with 49% 100% / 32% 100%,
+      curve to 13% calc(100% - 27px) with 22% calc(100% - 14px) / 16% calc(100% - 12px),
+      curve to 17px calc(100% - 47px) with 7% calc(100% - 20px) / 9px calc(100% - 28px),
+      curve to 11px 78% with 0 87% / 0 83%,
+      curve to 17px 45% with 0 69% / 0 51%,
+      curve to 12px max(58px, 23%) with 4px 39% / 0 31%,
+      curve to 15px 48px with 4px max(56px, 18%) / 6px 53px,
+      close
+    );
+    background: transparent;
+    border-color: transparent;
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+
+  .cloud-panel::before, .cloud-panel::after {
+    content: '';
+    position: absolute;
+    pointer-events: none;
+    clip-path: var(--cloud-outline);
+  }
+
+  .cloud-panel::before {
+    inset: 0;
+    z-index: -2;
+    background: var(--glass-edge);
+  }
+
+  .cloud-panel::after {
+    inset: 1px;
+    z-index: -1;
+    background: var(--glass);
+    backdrop-filter: blur(18px) saturate(110%);
+  }
+
+  @media (max-width: 767px) {
+    .cloud-panel {
+      --cloud-outline: shape(
+        from 0 22px,
+        curve to 20% 4px with 0 5px / 9% -4px,
+        curve to 46% 3px with 30% 12px / 34% -5px,
+        curve to 100% 22px with 65% 14px / 100% -12px,
+        line to 100% calc(100% - 22px),
+        curve to 61% calc(100% - 3px) with 100% 100% / 80% 100%,
+        curve to 38% calc(100% - 3px) with 53% calc(100% - 9px) / 48% 100%,
+        curve to 0 calc(100% - 20px) with 18% 100% / 0 100%,
+        close
+      );
+    }
+
+    .cloud-panel::after {
+      backdrop-filter: blur(9px);
+    }
+  }
+}

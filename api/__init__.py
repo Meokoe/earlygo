@@ -35,9 +35,15 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="反向出行规划", version="0.1.0", lifespan=lifespan)
-app.add_middleware(CORSMiddleware, allow_origins=[origin for origin in [os.getenv("PLAN_WEB_ORIGIN")] if origin],
-                   allow_origin_regex=r"http://(?:127\.0\.0\.1|localhost)(?::\d+)?",
-                   allow_methods=["GET", "POST"], allow_headers=["Content-Type"])
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        origin for origin in ("http://localhost:5173", os.getenv("PLAN_WEB_ORIGIN")) if origin
+    ],
+    allow_origin_regex=r"http://(?:127\.0\.0\.1|localhost)(?::\d+)?",
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type"],
+)
 
 
 @app.get("/health")

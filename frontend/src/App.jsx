@@ -1,0 +1,236 @@
+import { useEffect, useRef, useState } from 'react'
+import { AnimatePresence } from 'framer-motion'
+import { api } from './api.js'
+import { EntryMasthead, EntrySlogan, FormReveal, TripScreen } from './EntryMotion.jsx'
+import PlanResults from './PlanResults.jsx'
+import TripForm from './TripForm.jsx'
+import { useEntryMotion } from './useEntryMotion.js'
+import cloudMark from './assets/earlygo-mark.svg'
+import stationDesktop from './assets/rail-dawn.jpg'
+import stationMobile from './assets/rail-dawn-mobile.jpg'
+
+const blankForm = {
+  origin: '',
+  destination: '',
+  arrivalDate: '',
+  arrivalTime: '',
+  visitHotel: false,
+  hotelName: '',
+}
+
+const replayRouteFields = ['origin', 'destination', 'arrivalDate', 'arrivalTime']
+
+function fieldsFromExample(example) {
+  return {
+    origin: example.origin.text,
+    destination: example.destination.text,
+    originMatch: example.origin,
+    destinationMatch: example.destination,
+    arrivalDate: example.arrival_date,
+    arrivalTime: example.arrival_clock,
+    visitHotel: Boolean(example.hotel),
+    hotelName: example.hotel?.hotel?.text ?? '',
+  }
+}
+
+export default function App() {
+  const [form, setForm] = useState(blankForm)
+  const [catalog, setCatalog] = useState(null)
+  const [mode, setMode] = useState('live')
+  const [result, setResult] = useState(null)
+  const [pending, setPending] = useState(false)
+  const [error, setError] = useState('')
+  const activeRequest = useRef(null)
+  const { phase, advance, reducedMotion } = useEntryMotion()
+
+  useEffect(() => {
+    const controller = new AbortController()
+    api.get('/health', { signal: controller.signal, timeout: 5000 })
+      .then(({ data }) => setMode(data.data_mode === 'cache' ? 'cache' : 'live'))
+      .catch(() => {
+        if (!controller.signal.aborted) setMode('live')
+      })
+    api.get('/examples', { signal: controller.signal, timeout: 5000 })
+      .then(({ data }) => setCatalog(data))
+      .catch(() => {
+        // Custom trips are available even if the example catalog is unreachable.
+      })
+    return () => {
+      controller.abort()
+      const request = activeRequest.current
+      activeRequest.current = null
+      request?.abort()
+    }
+  }, [])
+
+  const examples = mode === 'cache' ? catalog?.requests ?? {} : {}
+  const normalizedFields = {
+    ...form,
+    origin: form.origin.trim(),
+    destination: form.destination.trim(),
+    hotelName: form.visitHotel ? form.hotelName.trim() : '',
+  }
+  const [exampleId, replay] = Object.entries(examples).find(([, example]) => {
+    const fields = fieldsFromExample(example)
+    return replayRouteFields.every((key) => fields[key] === normalizedFields[key])
+  }) ?? []
+
+  function changeField(event) {
+    const { name, value, checked, type } = event.target
+    setForm((current) => {
+      const next = { ...current, [name]: type === 'checkbox' ? checked : value }
+      if (name === 'hotelName') next.hotelMatch = null
+      return next
+    })
+    setError('')
+  }
+
+  function selectHotel(option) {
+    setForm((current) => ({
+      ...current,
+      hotelName: option.name,
+      hotelMatch: { text: option.name, match_id: option.id, city: option.city },
+    }))
+    setError('')
+  }
+
+  function editPlace(side) {
+    const match = side + 'Match'
+    setForm((current) => current[match] ? { ...current, [match]: null } : current)
+    setError('')
+  }
+
+  function commitPlace(side, hint) {
+    const match = hint.coordinates || 'match_id' in hint ? hint : null
+    setForm((current) => ({ ...current, [side]: hint.text, [side + 'Match']: match }))
+    setError('')
+  }
+
+  function loadExample(id) {
+    if (!id) return
+    setForm((current) => ({ ...fieldsFromExample(examples[id]), lastOriginCity: current.lastOriginCity }))
+    setError('')
+  }
+
+  async function submit(event) {
+    event.preventDefault()
+    if (activeRequest.current) return
+    const { arrivalDate, arrivalTime, visitHotel, hotelName } = normalizedFields
+    const inputs = new FormData(event.currentTarget)
+    const origin = String(inputs.get('origin') ?? form.origin).trim()
+    const destination = String(inputs.get('destination') ?? form.destination).trim()
+    if (!origin || !destination) {
+      setError('请填写起点和目的地。')
+      return
+    }
+
+    const recordedRoute = origin === normalizedFields.origin && destination === normalizedFields.destination ? replay : undefined
+    const route = recordedRoute ?? {
+      arrival_date: arrivalDate,
+      arrival_clock: arrivalTime,
+    }
+    const originMatch = form.originMatch?.text === origin ? form.originMatch : null
+    const destinationMatch = form.destinationMatch?.text === destination ? form.destinationMatch : null
+    const recordedHotel = recordedRoute?.hotel?.hotel
+    const hotelHint = form.hotelMatch ?? (recordedHotel?.text === hotelName ? recordedHotel : { text: hotelName })
+    const draft = {
+      ...route,
+      origin: originMatch ?? { text: origin },
+      destination: destinationMatch ?? { text: destination },
+      hotel: visitHotel ? { purpose: 'drop_bags', hotel: hotelName ? hotelHint : null } : null,
+    }
+
+    const controller = new AbortController()
+    activeRequest.current = controller
+    setForm((current) => ({ ...current, origin, destination, originMatch, destinationMatch }))
+    setPending(true)
+    setError('')
+    try {
+      const { data } = await api.post('/plan', draft, { signal: controller.signal })
+      if (activeRequest.current === controller) {
+        const originCity = data.request?.origin?.city
+        if (originCity) setForm((current) => ({ ...current, lastOriginCity: originCity }))
+        setResult(data)
+      }
+    } catch {
+      if (activeRequest.current === controller) setError('请求失败，请重试')
+    } finally {
+      if (activeRequest.current === controller) {
+        activeRequest.current = null
+        setPending(false)
+      }
+    }
+  }
+
+  function cancelPlan() {
+    const request = activeRequest.current
+    if (!request) return
+    activeRequest.current = null
+    request.abort()
+    setPending(false)
+  }
+
+  return (
+    <div className="relative isolate flex min-h-svh flex-col">
+      <picture className="station-scene pointer-events-none fixed inset-0 -z-10" aria-hidden="true">
+        <source media="(max-width: 767px)" srcSet={stationMobile} />
+        <img src={stationDesktop} alt="" fetchPriority="high" className="h-full w-full object-cover object-[55%_53%]" />
+      </picture>
+      <EntryMasthead catalog={catalog && { ...catalog, data_mode: mode }} phase={phase} />
+
+      <AnimatePresence initial={false} mode="wait" onExitComplete={() => window.scrollTo(0, 0)}>
+        {result ? (
+          <TripScreen
+            key="results"
+            className="mx-auto w-full max-w-6xl px-4 pb-10 pt-2 sm:px-8 sm:pt-6"
+            reducedMotion={reducedMotion}
+          >
+            <PlanResults result={result} onBack={() => setResult(null)} />
+          </TripScreen>
+        ) : (
+          <TripScreen
+            key="form"
+            className="mx-auto flex w-full max-w-[692px] flex-1 flex-col justify-center px-4 pb-8 pt-3 sm:pb-16"
+            reducedMotion={reducedMotion}
+          >
+            <EntrySlogan phase={phase} />
+            <FormReveal phase={phase}>
+              <TripForm
+                fields={form}
+                onChange={changeField}
+                onEditPlace={editPlace}
+                onCommitPlace={commitPlace}
+                onSubmit={submit}
+                onCancel={cancelPlan}
+                onSelectHotel={selectHotel}
+                hotelCity={form.destinationMatch?.city ?? replay?.destination.city}
+                pending={pending}
+                error={error}
+                mode={mode}
+                examples={examples}
+                selectedExample={exampleId ?? ''}
+                onLoadExample={loadExample}
+                reducedMotion={reducedMotion}
+              />
+              <footer className="mt-7 flex items-end justify-center gap-1 text-muted sm:hidden">
+                <img src={cloudMark} alt="" className="h-12 w-14" />
+                <span lang="en" className="font-brand text-sm font-bold">Created By Meokoe</span>
+              </footer>
+            </FormReveal>
+          </TripScreen>
+        )}
+      </AnimatePresence>
+
+      {phase !== 'ready' && (
+        <button
+          type="button"
+          className="intro-cover fixed inset-0 z-30 touch-manipulation bg-transparent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-5px] focus-visible:outline-focus"
+          data-phase={phase}
+          aria-label="继续入场动画"
+          aria-disabled={!advance}
+          onClick={advance}
+        />
+      )}
+    </div>
+  )
+}
