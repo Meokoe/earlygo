@@ -88,7 +88,7 @@ export default function placePicker({ parentElement, key, data, setStateValue })
             const keyword = input.value.trim();
             if (keyword.length < 2) return;
             state.timer = setTimeout(async () => {
-                const url = new URL(state.data.endpoint);
+                const url = new URL(state.data.endpoint, window.location.origin);
                 url.searchParams.set("q", keyword.slice(0, 80));
                 url.searchParams.set("kind", state.data.kind);
                 if (state.data.city) url.searchParams.set("city", state.data.city);

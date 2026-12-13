@@ -1,0 +1,337 @@
+.route-fields {
+  position: relative;
+  display: grid;
+  gap: 1rem;
+  padding-inline-start: 1.55rem;
+}
+
+.route-fields::before {
+  content: '';
+  position: absolute;
+  inset: 0.7rem auto 3.7rem 0.3rem;
+  width: 1px;
+  background: #555c64;
+}
+
+.location-picker {
+  position: relative;
+  display: grid;
+  gap: 0.44rem;
+  min-width: 0;
+}
+
+.route-fields .location-picker::before {
+  content: '';
+  position: absolute;
+  top: 0.39rem;
+  left: -1.53rem;
+  width: 0.57rem;
+  height: 0.57rem;
+  border: 1px solid theme('colors.muted');
+  border-radius: 50%;
+  background: #16181c;
+}
+
+.route-fields .location-picker:last-child::before {
+  background: theme('colors.muted');
+}
+
+.location-picker:focus-within {
+  z-index: 4;
+}
+
+.location-label, .location-actions, .map-heading, .map-search, .map-footer {
+  display: flex;
+  align-items: center;
+}
+
+.location-label, .map-heading, .map-footer {
+  justify-content: space-between;
+  gap: 0.65rem;
+}
+
+.location-label label {
+  @apply text-sm font-semibold text-ink;
+}
+
+.location-actions {
+  gap: 0.75rem;
+}
+
+.location-actions button {
+  @apply cursor-pointer text-focus disabled:cursor-default disabled:opacity-60;
+  font-size: 0.77rem;
+}
+
+.location-help {
+  @apply text-muted;
+  font-size: 0.76rem;
+}
+
+.location-picker .cloud-input {
+  font-size: 0.88rem;
+}
+
+.location-picker ul {
+  position: absolute;
+  z-index: 5;
+  inset: calc(100% + 4px) 0 auto;
+  max-height: 17.5rem;
+  overflow: auto;
+  margin: 0;
+  padding: 0.38rem;
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--cloud-option);
+  background: #171b22;
+  box-shadow: 0 8px 22px #0007;
+}
+
+.location-picker li {
+  padding: 0.55rem 0.7rem;
+  border-radius: 9px;
+  cursor: pointer;
+}
+
+.location-picker li[aria-selected='true'] {
+  background: #1c1f24;
+}
+
+.location-picker li strong {
+  @apply block text-ink;
+  font-size: 0.86rem;
+  font-weight: 650;
+}
+
+.location-picker li small {
+  @apply block text-muted;
+  font-size: 0.73rem;
+}
+
+.location-picker li.place-note {
+  @apply cursor-default text-muted;
+  font-size: 0.78rem;
+}
+
+.location-picker [hidden], .map-matches[hidden] {
+  display: none;
+}
+
+.map-dialog.cloud-panel {
+  position: fixed;
+  inset: 0;
+  width: min(42rem, calc(100vw - 2rem));
+  height: fit-content;
+  margin: auto;
+  padding: 0;
+  color: theme('colors.ink');
+  overflow: visible;
+}
+
+.map-dialog::backdrop {
+  background: #0c1019ad;
+  backdrop-filter: blur(5px);
+}
+
+.map-content {
+  max-height: calc(100dvh - 2rem);
+  overflow: auto;
+  padding: 2rem clamp(1.2rem, 4vw, 1.85rem);
+}
+
+.map-dialog button:not(.map-canvas) {
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--cloud-option);
+  background: #1c1f24;
+  color: theme('colors.ink');
+  cursor: pointer;
+  padding: 0.35rem 0.8rem;
+  white-space: nowrap;
+}
+
+.map-dialog button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.map-dialog button:focus-visible, .location-actions button:focus-visible {
+  @apply outline outline-2 outline-focus;
+}
+
+.map-search {
+  gap: 0.45rem;
+  margin-block: 0.65rem 0.45rem;
+}
+
+.map-search .cloud-input {
+  flex: 1;
+}
+
+.map-matches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 0.5rem;
+}
+
+.map-dialog .map-matches button {
+  max-width: 100%;
+  white-space: normal;
+  font-size: 0.78rem;
+}
+
+.map-view {
+  position: relative;
+  min-width: 0;
+}
+
+.map-canvas {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 760 / 420;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  overflow: hidden;
+  touch-action: none;
+  cursor: grab;
+  background: #252b33;
+}
+
+.map-canvas.is-panning {
+  cursor: grabbing;
+}
+
+.map-canvas img {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(100% * 1024 / 760);
+  max-width: none;
+  height: auto;
+  pointer-events: none;
+  user-select: none;
+}
+
+.map-attribution {
+  position: absolute;
+  bottom: 0.44rem;
+  left: 0.45rem;
+  padding: 0.08rem 0.38rem;
+  border-radius: 0.35rem;
+  color: #25303b;
+  background: #fffdec;
+  font-size: 0.68rem;
+  pointer-events: none;
+}
+
+.map-pin {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border: 2px solid white;
+  border-radius: 50%;
+  background: theme('colors.focus');
+  box-shadow: 0 0 0 4px #072d4d66;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.map-zoom {
+  position: absolute;
+  right: 0.6rem;
+  top: 0.6rem;
+  display: grid;
+  gap: 0.3rem;
+}
+
+.map-footer {
+  margin-top: 0.65rem;
+}
+
+.map-footer small {
+  @apply text-muted;
+}
+
+.map-dialog button.map-confirm {
+  background: theme('colors.cloud');
+  color: #23272e;
+}
+
+@media (max-width: 768px) {
+  .location-picker ul {
+    position: static;
+    width: 100%;
+    min-width: 0;
+    box-shadow: none;
+  }
+
+  .location-picker .cloud-input, .map-search .cloud-input {
+    font-size: 16px;
+  }
+
+  .location-actions {
+    gap: 0.42rem;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .location-actions button {
+    padding-inline: 0.3rem;
+  }
+
+  .map-dialog.cloud-panel {
+    inset: var(--map-vp-top, 0px) 0 auto;
+    width: 100%;
+    height: var(--map-vp-height, 100dvh);
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    border-color: var(--glass-edge);
+    background: rgb(20 25 33 / 93%);
+    backdrop-filter: blur(10px);
+    overflow: hidden;
+    box-shadow: none;
+  }
+
+  .map-dialog.cloud-panel::before, .map-dialog.cloud-panel::after {
+    content: none;
+  }
+
+  .map-content {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    max-height: none;
+    overflow: hidden;
+    padding: calc(0.35rem + env(safe-area-inset-top)) max(0.65rem, env(safe-area-inset-right))
+             max(0.55rem, env(safe-area-inset-bottom)) max(0.65rem, env(safe-area-inset-left));
+  }
+
+  .map-content > :not(.map-view) {
+    flex: none;
+  }
+
+  .map-search {
+    margin-block: 0.32rem;
+  }
+
+  .map-matches {
+    max-height: min(24%, 7rem);
+    overflow: auto;
+  }
+
+  .map-view {
+    flex: 1;
+    min-height: 0;
+  }
+
+  .map-canvas {
+    height: 100%;
+    aspect-ratio: auto;
+  }
+
+  .map-footer {
+    margin-top: 0.4rem;
+  }
+}

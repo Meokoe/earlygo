@@ -40,7 +40,11 @@ python web/serve.py
 
 访问 [EarlyGo](http://localhost:8501) 或 [FastAPI 接口文档](http://localhost:8000/docs)。使用 `web/serve.py` 时按一次 Ctrl+C 即可停止两个进程。页面默认打开空白自定义行程，填写起点、目的地和到达日期时间即可提交。交通模板仅设置交通偏好和可用方式，城市和枢纽由系统自动识别。录制回放模式可通过「回放样例」主动载入 A、B、C1 验收行程。 [A 用例页面截图](docs/l1-case-a-dark.png)
 
+手机和电脑接入同一个局域网后，在电脑上关闭已有的 EarlyGo 实例。运行 `python web/serve.py --lan <本机局域网IPv4>`，再在手机浏览器打开 `http://<本机局域网IPv4>:8501`。做回放验收时可先在 PowerShell 设置 `$env:PLAN_DATA_MODE = "cache"`。`--lan` 会将页面和规划接口开放给该局域网，建议只在可信网络临时使用。地图选点使用实时数据模式。浏览器的当前位置定位需要 HTTPS 或本机地址。
+
 铁路候选从所属区县、市以及地点周边 50 公里搜索，附近的外市车站也可入选，站名和站码由 12306 核对。机场候选默认搜索地点周边 150 公里有定期客运的机场。每端每种方式默认最多使用 3 个候选，手动指定的枢纽会限定搜索。结果可以比较各到达枢纽和可行接驳方式的完整方案。
+
+通过 Tailscale Funnel 访问时，在电脑上将 Caddy 加入 PATH，或把便携版放到 `.reverse-trip/bin/caddy.exe`。关闭已有的 EarlyGo 服务，在项目虚拟环境中运行 `python -m web.serve --proxy`，再把 Funnel 指向 `8080`。页面、规划接口和地图通过同一个 HTTPS 地址提供。本机也可以打开 [统一入口](http://127.0.0.1:8080)。电脑关机或休眠时，公网入口暂时不可用。
 
 起点、目的地和选填的酒店名称都有地点建议，可点选，也可保留输入。提交后若仍有多个可能地点，页面会请你确认。实时模式还可从高德地图给起点和目的地选点，或在浏览器授权后把当前位置填为起点。回放模式只从录制里查地点建议。查看方案后，点「返回修改行程」可以继续编辑已经填写的内容。
 
@@ -108,3 +112,10 @@ reverse-trip rag-eval
 本地测试可运行 `python -m unittest discover -s tests -v`。其中 A、B、C1 的 CLI 合同测试只替换数据边界，验证真实 CLI 的文本和 JSON Schema，包括 A/C1 跨日及无班次，以及 B 的打车费用缺失。安装开发测试依赖可使用 `python -m pip install -e '.[test]'`。 [RAG 过滤对照记录](reverse_trip/rag/EVALUATION.md)
 
 [MVP 验收一页纸](ACCEPTANCE_SUMMARY.md)汇总 A、B、C1 的通过条件、实测数据和额度。[实时验收记录](ACCEPTANCE.md)保留接口探测、逐段费用和回归细节。
+
+## 已知取舍
+
+前端选点弹窗的地图，用的是后端 `GET /places/map` 拼出的 1024×768 静态图，不用高德 JS SDK。
+三条理由：浏览器不持有任何 provider 密钥；`PLAN_DATA_MODE=cache` 时能零外部请求跑通；
+换 SDK 只换来拖动手感。代价（换帧重绘、命令式 DOM 包在 useEffect 里）与「何时该换」的判据，
+见[前端 README 的「已知取舍」](frontend/README.md#已知取舍)。

@@ -16,8 +16,8 @@ from web.plan_display import can_merge, departure_order, profile_text, rail_arri
 
 
 API = os.getenv("PLAN_API_URL", "http://localhost:8000").rstrip("/")
-HERO_PHOTO = Path(__file__).with_name("assets") / "rail-dawn.png"
 BRAND_MARK = Path(__file__).with_name("assets") / "earlygo-mark.svg"
+BRAND_MARK_SVG = BRAND_MARK.read_text(encoding="utf-8")
 PLACE_PICKER = st.components.v2.component(
     "earlygo_place_picker",
     html=Path(__file__).with_name("place_picker.html").read_text(encoding="utf-8"),
@@ -43,13 +43,21 @@ STATUSES = {"ok": "已核实", "partial": "部分核实", "needs_input": "待补
 PLACE_LABELS = {"origin": "起点", "destination": "目的地", "departure_hub": "出发枢纽", "arrival_hub": "到达枢纽"}
 
 
+def browser_endpoint(path):
+    base = os.getenv("PLAN_PUBLIC_API_URL")
+    if base is None:
+        same_origin = st.context.headers.get("X-EarlyGo-Same-Origin") == "1"
+        base = "" if same_origin else API
+    return f"{base.rstrip('/')}{path}"
+
+
 def place_input(template, side, label, default, placeholder, mode, *, city=None):
     key = f"{template}-{side}-place-picker"
     initial = default.model_dump(mode="json") if default else {"text": ""}
     current = st.session_state.get(key, {}).get("value", initial)
     field = PLACE_PICKER(key=key, default={"value": initial}, on_value_change=lambda: None,
                          data={"value": current, "label": label, "placeholder": placeholder,
-                               "endpoint": f"{API}/places/suggest", "mode": mode, "city": city, "side": side,
+                               "endpoint": browser_endpoint("/places/suggest"), "mode": mode, "city": city, "side": side,
                                "kind": "hotel" if side == "hotel" else "place"})
     value = field.value or initial
     return PlaceHint.model_validate(value) if value["text"] else PlaceHint(text="待填写").model_copy(update={"text": ""})
@@ -295,16 +303,23 @@ def render_node(node, cumulative, other=None):
             tuple(f'{web_link(hit.source_url, hit.title)} · {escape(hit.snippet)}' for hit in first_evidence),
             tuple(f'{web_link(hit.source_url, hit.title)} · {escape(hit.snippet)}' for hit in other_evidence),
         ))
-        details = f'<details><summary>{"".join(badges)}<span>查看原因</span></summary><ul>{reason_list}{evidence}</ul></details>'
+        details = (f'<details class="stop-reasons"><summary>查看原因</summary>'
+                   f'<ul>{reason_list}{evidence}</ul></details>')
     link = web_link(node.deep_link, "查询来源")
+    source_list = "".join(f"<li>{escape(label)}</li>" for label in sources)
+    provenance = (f'<details class="stop-source"><summary aria-label="查看数据来源" title="查看数据来源">'
+                  f'<span aria-hidden="true">!</span></summary><div class="stop-source-popup">'
+                  f'<strong>数据来源</strong><ul>{source_list}</ul>{link}</div></details>') if sources or link else ""
+    supplemental = f'<div class="stop-meta">{provenance}{"".join(badges)}{details}</div>' if provenance or details else ""
     duration_hint = f'<span class="duration-bounds">{bounds}</span>' if bounds else ""
-    duration_line = f'<p>{duration}{basis}{duration_hint}</p>' if node.layer != "anchor" else ""
+    duration_line = (f'<p class="stop-duration"><b>{duration}</b>{basis}{duration_hint}</p>'
+                     if node.layer != "anchor" else "")
     segment_cost = f'<span>单段 <b>{cost}</b></span>' if node.layer != "anchor" else ""
     return (f'<article class="stop" data-layer="{node.layer}"><time>{start}{end}</time>'
-            f'<div class="stop-body"><strong>{escape(title)}</strong><p>{escape(segment)}</p>'
+            f'<div class="stop-body"><strong>{escape(title)}</strong><p class="stop-route">{escape(segment)}</p>'
             f'{duration_line}<div class="cost-line">{segment_cost}'
             f'<span>累计 <b>{escape(accumulated_text(cumulative))}</b></span></div>'
-            f'<p class="source-line">来源　{escape("、".join(sources))} {link}</p>{notes}{details}</div></article>')
+            f'{supplemental}{notes}</div></article>')
 
 
 def departure_clock(stamp, label):
@@ -432,8 +447,7 @@ def render_header(mode=None, recorded_at=None):
         stamp = (f'<span class="recorded">录制于 {escape(recorded_at[:16].replace("T", " "))}</span>'
                  if mode == "cache" and recorded_at else "")
         indicator = f'<div class="header-meta"><span class="data-mode">{label}</span>{stamp}</div>'
-    mark = BRAND_MARK.read_text(encoding="utf-8")
-    st.markdown(f'<header class="masthead"><div class="brand"><span class="brand-mark" aria-hidden="true">{mark}</span>'
+    st.markdown(f'<header class="masthead"><div class="brand"><span class="brand-mark" aria-hidden="true">{BRAND_MARK_SVG}</span>'
                 '<div><h1>EarlyGo</h1><p>提前出行规划智能助手</p></div></div>'
                 f'{indicator}</header>', unsafe_allow_html=True)
 
@@ -481,7 +495,13 @@ def main():
     styles = Path(__file__).with_name("style.css").read_text(encoding="utf-8")
     st.markdown(f"<style>{styles}</style>", unsafe_allow_html=True)
     with st.container(key="scene-background"):
-        st.image(str(HERO_PHOTO), width="stretch", output_format="JPEG")
+        st.markdown(
+            '<picture class="scene-photo">'
+            '<source media="(max-width: 768px)" srcset="app/static/rail-dawn-mobile.jpg">'
+            '<img src="app/static/rail-dawn.jpg" alt="" fetchpriority="high">'
+            '</picture>',
+            unsafe_allow_html=True,
+        )
     try:
         metadata = httpx.get(f"{API}/examples", timeout=4, trust_env=False).raise_for_status().json()
     except (httpx.HTTPError, ValueError):
@@ -513,24 +533,30 @@ def main():
         st.session_state.pop("plan-error", None)
         st.session_state["planning-job"] = {"id": uuid4().hex, "request": request.model_dump(mode="json")}
         st.rerun()
-    completion = PLAN_REQUEST(key="plan-request", data={"job": job, "endpoint": f"{API}/plan"},
+    completion = PLAN_REQUEST(key="plan-request", data={"job": job, "endpoint": browser_endpoint("/plan")},
                               on_complete_change=lambda: None).complete
     if job and completion and completion.get("id") == job["id"]:
         finish_planning(plan_key, completion)
     if error := st.session_state.get("plan-error"):
         st.error(error)
     stored = st.session_state.get("plan")
-    if stored is None or stored[0] != plan_key:
-        return
-    result = stored[1]
-    with st.container(key="trip-results"):
-        if result.variants:
-            st.button("← 返回修改行程", key="return-to-form", on_click=st.session_state.pop, args=("plan", None))
-        plan_title(result)
-        if result.variants:
-            show_comparison(result, plan_key)
-        else:
-            show_plan_status(result)
+    if stored is not None and stored[0] == plan_key:
+        result = stored[1]
+        with st.container(key="trip-results"):
+            if result.variants:
+                st.button("← 返回修改行程", key="return-to-form", on_click=st.session_state.pop, args=("plan", None))
+            plan_title(result)
+            if result.variants:
+                show_comparison(result, plan_key)
+            else:
+                show_plan_status(result)
+    st.markdown(
+        '<footer class="mobile-credit"><div class="credit-lockup">'
+        f'<span aria-hidden="true">{BRAND_MARK_SVG}</span>'
+        '<span class="credit-byline" lang="en">Created By Meokoe</span>'
+        '</div></footer>',
+        unsafe_allow_html=True,
+    )
 
 
 if __name__ == "__main__":
